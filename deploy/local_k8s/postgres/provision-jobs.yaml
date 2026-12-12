@@ -22,7 +22,7 @@ spec:
           type: RuntimeDefault
       containers:
         - name: provisioner
-          image: postgres:16-alpine
+          image: postgres:16.16-alpine
           imagePullPolicy: IfNotPresent
           command: [/opt/tx-bootstrap/database/operator-provision.sh]
           securityContext:
@@ -99,7 +99,7 @@ spec:
           type: RuntimeDefault
       containers:
         - name: provisioner
-          image: postgres:16-alpine
+          image: postgres:16.16-alpine
           imagePullPolicy: IfNotPresent
           command: [/opt/tx-bootstrap/database/participant-provision.sh]
           securityContext:
@@ -193,7 +193,7 @@ spec:
           type: RuntimeDefault
       containers:
         - name: provisioner
-          image: postgres:16-alpine
+          image: postgres:16.16-alpine
           imagePullPolicy: IfNotPresent
           command: [/opt/tx-bootstrap/database/participant-provision.sh]
           securityContext:

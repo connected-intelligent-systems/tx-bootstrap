@@ -241,7 +241,7 @@ async function checkOperatorAccess(row: StateRow): Promise<boolean> {
 
 async function removeIssuerCredentials(issuerDid: string): Promise<void> {
   if (!issuerDid) return
-  const base = '/v1alpha/participants/' + encodeURIComponent(getIdentityHubParticipantContextId()) + '/credentials'
+  const base = '/v1beta/participants/' + encodeURIComponent(getIdentityHubParticipantContextId()) + '/credentials'
   const credentials = extractCredentials(await identityHubFetch(base))
   for (const credential of credentials.filter((item) => item.issuer === issuerDid)) {
     await identityHubFetch(base + '/' + encodeURIComponent(credential.id), { method: 'DELETE' })
@@ -260,7 +260,7 @@ async function requestCredentialsForRow(row: StateRow, options: RequestCredentia
     let alreadyQueued = false
     try {
       await identityHubFetch(
-        '/v1alpha/participants/' + encodeURIComponent(getIdentityHubParticipantContextId()) + '/credentials/request',
+        '/v1beta/participants/' + encodeURIComponent(getIdentityHubParticipantContextId()) + '/credentials/request',
         { method: 'POST', body: credentialRequest },
       )
     } catch (error) {
@@ -345,7 +345,7 @@ async function refreshOnboardingForRow(row: StateRow): Promise<JsonRecord> {
         if (holderPid && (row.state === 'CREDENTIALS_REQUESTED' || caseState === 'CREDENTIALS_REQUESTED')) {
           try {
             credentialRequestStatus = await identityHubFetch<JsonRecord>(
-              '/v1alpha/participants/' +
+              '/v1beta/participants/' +
                 encodeURIComponent(getIdentityHubParticipantContextId()) +
                 '/credentials/request/' +
                 encodeURIComponent(holderPid),
@@ -363,7 +363,7 @@ async function refreshOnboardingForRow(row: StateRow): Promise<JsonRecord> {
         }
 
         const identityHubResponse = await identityHubFetch(
-          '/v1alpha/participants/' + encodeURIComponent(getIdentityHubParticipantContextId()) + '/credentials',
+          '/v1beta/participants/' + encodeURIComponent(getIdentityHubParticipantContextId()) + '/credentials',
         )
         credentials = extractCredentials(identityHubResponse)
         issued = hasExpectedCredentials(

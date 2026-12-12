@@ -12,7 +12,7 @@ server:
   enabled: true
   image:
     repository: hashicorp/vault
-    tag: 2.0.2
+    tag: 2.2.2
     pullPolicy: IfNotPresent
   resources:
     requests:
@@ -60,7 +60,7 @@ server:
       emptyDir: { medium: Memory, sizeLimit: 1Mi }
   extraContainers:
     - name: auto-unseal
-      image: hashicorp/vault:2.0.2
+      image: hashicorp/vault:2.2.2
       imagePullPolicy: IfNotPresent
       command: ["/bin/sh", "-c"]
       args:

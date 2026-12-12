@@ -4,7 +4,7 @@ name: ${COMPOSE_PROJECT_PREFIX:-tx-bootstrap}-local-infrastructure
 # applications continue to require an externally supplied database endpoint.
 services:
   postgres:
-    image: postgres:16
+    image: postgres:16.16
     restart: unless-stopped
     environment:
       POSTGRES_USER: ${POSTGRES_USER:-postgres}

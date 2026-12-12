@@ -72,7 +72,7 @@ describe("participant approval service automatic checks", () => {
 
 describe("issuer holder registration on approval", () => {
   const base =
-    "https://issuer.example/api/admin/v1alpha/participants/BPNL000000000099";
+    "https://issuer.example/api/admin/v1beta/participants/BPNL000000000099";
   const did = "did:web:participant.example";
 
   function mock(holder: Record<string, unknown> | null) {
@@ -189,7 +189,7 @@ describe("issuer holder registration on approval", () => {
 describe("participant revocation", () => {
   const did = "did:web:participant.example:BPNL000000000001";
   const base =
-    "https://issuer.example/api/admin/v1alpha/participants/BPNL000000000099";
+    "https://issuer.example/api/admin/v1beta/participants/BPNL000000000099";
 
   function issuerMock({
     holderDid = did,
@@ -391,7 +391,7 @@ describe("participant revocation", () => {
 describe("participant readmission", () => {
   const did = "did:web:participant.example:BPNL000000000001";
   const base =
-    "https://issuer.example/api/admin/v1alpha/participants/BPNL000000000099";
+    "https://issuer.example/api/admin/v1beta/participants/BPNL000000000099";
 
   function mock(
     holder: Record<string, unknown> | null,

@@ -9,7 +9,7 @@ const config = readHeadscaleConfig({
   HEADSCALE_PARTICIPANT_DOMAIN: "tunnel.example.org",
 });
 
-describe("Headscale REST client (0.29.7)", () => {
+describe("Headscale REST client (0.29.8)", () => {
   it("creates only single-use persistent tagged keys with a bounded expiration", async () => {
     const fetcher = vi.fn<typeof fetch>().mockResolvedValue(
       Response.json({

@@ -45,7 +45,7 @@ x-gateway-runtime: &gateway-runtime
 services:
   identityhub:
     <<: *java-runtime
-    image: tractusx/identityhub:${IDENTITYHUB_TAG:-0.4.1}
+    image: tractusx/identityhub:${IDENTITYHUB_TAG:-0.5.0}
     configs:
       - source: ih-logging
         target: /app/logging.properties
@@ -423,7 +423,7 @@ services:
 
   public-gateway:
     <<: *gateway-runtime
-    image: nginxinc/nginx-unprivileged:1.30.4-alpine3.24
+    image: nginx/nginx-unprivileged:1.30.9-alpine3.24
     configs:
       - source: nginx-participant-public
         target: /etc/nginx/conf.d/default.conf
@@ -458,7 +458,7 @@ services:
 
   internal-gateway:
     <<: *gateway-runtime
-    image: nginxinc/nginx-unprivileged:1.30.4-alpine3.24
+    image: nginx/nginx-unprivileged:1.30.9-alpine3.24
     configs:
       - source: nginx-participant-internal
         target: /etc/nginx/conf.d/default.conf

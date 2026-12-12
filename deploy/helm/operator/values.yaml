@@ -101,7 +101,7 @@ issuerIdentityHub:
     runAsGroup: 101
   image:
     repository: tractusx/identityhub
-    tag: 0.4.1
+    tag: 0.5.0
     digest: ""
     pullPolicy: IfNotPresent
   jtiValidation: true
@@ -124,7 +124,7 @@ issuerService:
     runAsGroup: 101
   image:
     repository: tractusx/issuerservice
-    tag: 0.4.1
+    tag: 0.5.0
     digest: ""
     pullPolicy: IfNotPresent
   jtiValidation: true
@@ -147,7 +147,7 @@ bdrs:
     runAsGroup: 101
   image:
     repository: tractusx/bdrs-server
-    tag: 0.6.0
+    tag: 0.7.0
     digest: ""
     pullPolicy: IfNotPresent
   service:
@@ -166,8 +166,8 @@ issuerDid:
     runAsUser: 101
     runAsGroup: 101
   image:
-    repository: nginxinc/nginx-unprivileged
-    tag: 1.30.4-alpine3.24
+    repository: nginx/nginx-unprivileged
+    tag: 1.30.9-alpine3.24
     digest: ""
     pullPolicy: IfNotPresent
   service:

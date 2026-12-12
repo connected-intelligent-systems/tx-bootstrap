@@ -2,7 +2,7 @@
 # itself is owned by deploy/local_compose/compose.yaml and started before this stack.
 services:
   participant-db-provisioner:
-    image: postgres:16-alpine
+    image: postgres:16.16-alpine
     entrypoint:
       ["/bin/sh", "/opt/tx-bootstrap/database/participant/provision.sh"]
     environment:

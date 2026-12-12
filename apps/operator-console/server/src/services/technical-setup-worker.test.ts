@@ -17,6 +17,7 @@ describe("technical setup worker", () => {
       "READY_FOR_PARTICIPANT",
       expect.objectContaining({
         bpn: "BPNL000000000001",
+        credential_request: { holderPid: "case-1", credentials: [] },
         setup_started_at: null,
       }),
     );
@@ -125,7 +126,10 @@ function workerFixture(checks: Array<Record<string, unknown>>, attempt = 1) {
       organization_name: "Example GmbH",
     })),
     runApprovalSetup: vi.fn().mockResolvedValue(checks),
-    buildCredentialRequest: vi.fn().mockReturnValue({ credentials: [] }),
+    buildCredentialRequest: vi.fn((holderPid: string) => ({
+      holderPid,
+      credentials: [],
+    })),
   };
 
   const worker = createTechnicalSetupWorker({

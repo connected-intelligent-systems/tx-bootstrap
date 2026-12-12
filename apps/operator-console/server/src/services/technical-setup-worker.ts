@@ -139,9 +139,7 @@ export function createTechnicalSetupWorker({
         await onboardingCases.updateState(row.id, "READY_FOR_PARTICIPANT", {
           bpn: verified.bpn,
           setup_checks: checks,
-          credential_request: approvalService.buildCredentialRequest(
-            verified.bpn,
-          ),
+          credential_request: approvalService.buildCredentialRequest(row.id),
           setup_started_at: null,
           setup_next_attempt_at: now(),
         });

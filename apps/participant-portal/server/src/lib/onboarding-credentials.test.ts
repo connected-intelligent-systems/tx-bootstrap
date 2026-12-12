@@ -1,5 +1,6 @@
 import { describe, expect, it } from 'vitest'
 import { hasExpectedCredentials } from './onboarding-credentials.js'
+import { extractCredentials } from './onboarding-normalizers.js'
 
 const issuer = 'did:web:issuer.example'
 const did = 'did:web:participant.example'
@@ -16,6 +17,17 @@ const credential = {
 const resource = { id: 'wallet-id', state: 500, verifiableCredential: { credential } }
 
 describe('matching issued onboarding credentials', () => {
+  it.each([
+    [500, 'ISSUED'],
+    [600, 'REVOKED'],
+    [700, 'SUSPENDED'],
+    [800, 'EXPIRED'],
+    [-100, 'ERROR'],
+    [undefined, ''],
+  ] as const)('reports wallet state %s even with a credential body', (state, expected) => {
+    expect(extractCredentials([{ ...resource, state }])[0]?.state).toBe(expected)
+  })
+
   it('accepts usable credentials for the requested issuer and subject', () => {
     expect(hasExpectedCredentials([resource], request, did, now)).toBe(true)
   })

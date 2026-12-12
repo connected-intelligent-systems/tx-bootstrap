@@ -1,5 +1,24 @@
 import { isRecord } from './objects.js'
 
+// IdentityHub VcStatus codes. A credential body may remain after revocation.
+const walletStates = new Map([
+  ['100', 'INITIAL'],
+  ['200', 'REQUESTING'],
+  ['300', 'REQUESTED'],
+  ['400', 'ISSUING'],
+  ['500', 'ISSUED'],
+  ['600', 'REVOKED'],
+  ['700', 'SUSPENDED'],
+  ['800', 'EXPIRED'],
+  ['900', 'NOT_YET_VALID'],
+  ['-100', 'ERROR'],
+])
+
+export function walletCredentialState(record: Record<string, unknown>): string {
+  const state = String(record.status ?? record.state ?? '').toUpperCase()
+  return walletStates.get(state) ?? state
+}
+
 /** Match the operator's request against usable credentials in the local wallet. */
 export function hasExpectedCredentials(
   payload: unknown,
@@ -18,9 +37,7 @@ export function hasExpectedCredentials(
         : []
 
   const usable = records.filter(isRecord).filter((record) => {
-    // IdentityHub VcStatus.ISSUED is 500; other lifecycle states cannot be
-    // used, even when a verifiableCredential object is still present.
-    if (!['500', 'ISSUED'].includes(String(record.status ?? record.state ?? '').toUpperCase())) return false
+    if (walletCredentialState(record) !== 'ISSUED') return false
     const credential = credentialObject(record)
     const issuer = isRecord(credential.issuer) ? credential.issuer.id : credential.issuer
     if (issuer !== request.issuerDid) return false
