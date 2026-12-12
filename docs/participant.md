@@ -44,6 +44,11 @@ The 0.12.3 connector migrations end at `1.6.2`. Version 0.13.0 adds `1.7.0`,
 `1.8.0` and `1.9.0`. Do not delete migration history or reset persistent
 volumes. The tx-bootstrap federated catalog has separate storage.
 
+For the standard local 0.5.4 Compose stack, the
+[upgrade tool](local-deployment.md#upgrade-from-054) preserves the old schema
+on a private copy and imports the connector inventory into a clean schema.
+The archived records remain separate from the active connector.
+
 ### Rehearse with a separate connector database
 
 1. Pause exchanges and take a consistent backup of PostgreSQL, Vault and

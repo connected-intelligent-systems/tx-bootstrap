@@ -7,8 +7,9 @@ participant portals. For Rancher Desktop, see
 
 ## Start and verify
 
-Before reusing an existing stack, read the [upgrade checks](security.md#upgrade-an-existing-stack).
-EDC 0.13.0 databases and existing issuer records require separate steps.
+For an existing local 0.5.4 deployment, use the [upgrade procedure](#upgrade-from-054)
+before running any startup or bootstrap scripts. Other deployments need the
+[upgrade checks](security.md#upgrade-an-existing-stack).
 
 You need Docker with Compose v2 and internet access for image builds and
 bootstrap tools. Run from the repository root:
@@ -74,6 +75,92 @@ htpasswd -nbB admin 'new-password'
 Update `PORTAL_BASIC_AUTH_USERS`, `PORTAL_ADMIN_USERNAME`, and
 `PORTAL_ADMIN_PASSWORD` together in your environment file. Single-quote the
 htpasswd value so its dollar signs remain literal.
+
+## Upgrade from 0.5.4
+
+The repository root contains an upgrade tool for the standard local Compose
+deployment with PostgreSQL 16, one operator and two onboarded participants.
+It detects whether the consumer uses the local tunnel and preserves its
+enrollment. The tool expects the standard database names, loopback bindings
+and local issuer, with all wallet credentials in the `ISSUED` state.
+Use Docker Compose v2, Bash and Python 3.9 or later. Run it from the new
+checkout with the original projects still present and PostgreSQL running.
+Keep a copy of the old checkout and its **trusted** environment file. If you
+customized the source environment, point the commands at that file.
+
+```sh
+export TX_BOOTSTRAP_ENV_FILE=/absolute/path/to/previous/local.env
+./upgrade.sh --check
+./upgrade.sh --dry-run
+```
+
+With the standard settings you can omit the export. The checks inspect the
+Compose projects, volumes, database versions, inventory, existing wallet
+credentials and issuer URL. The dry run tests the database archival and
+issuer SQL in a temporary PostgreSQL instance disconnected from the network.
+It leaves the original services running and does not start the new connector.
+
+Isolate the old deployment from untrusted peers. Pause exchanges, onboarding
+and issuance, review pending work and confirm that the assets, policies and
+business partner groups should still be published. Plan space for a cold
+backup and a second set of data volumes. Then run the migration.
+
+```sh
+./upgrade.sh --apply
+./upgrade.sh --verify
+```
+
+The tool builds the new images, stops the old projects, archives the data
+volumes and checks their SHA-256 digests. It restores the archives under
+a separate project prefix ending in `-v060`. Only the copies are upgraded.
+It migrates the issuer endpoint and checks status-list access before
+starting the wallets. EDC initializes its own 0.12.3 schema. The tool copies
+assets, policies, contract definitions and business partner groups into it.
+It checks the migrated inventory, historical records, credential fingerprints,
+published issuer endpoint and service health. Use `--verify` again before
+changing the migrated data.
+
+**Existing agreements and transfers stay archived.** The connector cannot
+use old agreements, resume old transfers or read the old claims. Review
+outstanding work and negotiate new agreements. A database administrator can
+inspect the `txb_054` schema in each copied connector database for reconciliation.
+The [connector migration notes](participant.md#existing-databases) explain
+why the old schema cannot serve the new connector.
+
+After success, use the `export TX_BOOTSTRAP_ENV_FILE=...` command printed by
+the tool for subsequent local scripts and new shells. Keep using that
+`target.env` file. **Do not rerun `bootstrap.sh`** on migrated data. It
+recreates demo onboarding records. Test a new exchange before admitting
+live peers. The demo `e2e.sh` creates agreements, transfers and API clients,
+so run it only against disposable demo data.
+
+### Backups and rollback
+
+By default, the tool creates a private directory at
+`~/.local/state/tx-bootstrap/v060/<source-prefix>/`. To choose another
+location, pass the same `--state-dir /absolute/new/directory` to the migration
+commands. The directory must be new for `--apply`. Keep it outside the
+repository on protected storage. It includes **unencrypted Vault data,
+unseal material, database backups and environment files**. Protect and
+retain it together with the original volumes and release.
+
+If cutover fails, inspect `upgrade.log` and `migration.json` in that directory.
+The tool stops an incomplete replacement if startup or verification fails.
+For rollback after startup, run the following command using the same state
+directory.
+
+```sh
+./upgrade.sh --rollback
+```
+
+Rollback checks the backups and stops the replacement. It preserves both
+sets of volumes. The original projects remain offline because EDC 0.13.0
+is vulnerable. For isolated recovery, use the original checkout and
+`source.env` with the original volumes. Reconcile any changes made after
+cutover separately. Do not use `down.sh -v` as a rollback command.
+
+For externally managed databases, custom participants or Kubernetes, use
+the [deployment-specific migration procedure](security.md#upgrade-an-existing-stack).
 
 ## Stop or reset
 

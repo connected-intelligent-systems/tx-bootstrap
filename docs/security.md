@@ -7,6 +7,10 @@ database or a wallet with an obsolete issuer URL. Review both before cutover.
 
 ## Upgrade an existing stack
 
+The [local upgrade tool](local-deployment.md#upgrade-from-054) automates
+the copy and migration for the standard local 0.5.4 Compose deployment.
+The following procedure also covers externally managed deployments.
+
 1. Isolate the deployment from live peers. Pause exchanges, onboarding
    and issuance. Back up PostgreSQL, Vault and application state together.
    Rehearse on restored copies. Local Vault moves from 2.0.2 to 2.2.2.
@@ -124,13 +128,36 @@ reachability remains unverified. Review the actual database, provisioner,
 Vault and gateway images used in each environment. Rescan release digests
 for every target architecture before rollout and track outstanding findings.
 
-## What the rehearsal covered
+## What the rehearsals covered
 
-The Compose rehearsal used an isolated operator, provider and consumer.
-It started with EDC 0.12.3, IdentityHub and IssuerService 0.4.1, BDRS 0.6.0
-and Vault 2.0.2. It kept the databases and Vault volumes across the service
-upgrade. The [incompatible 0.13.0 connector schema](participant.md#existing-databases)
-requires its own migration.
+### Local upgrade from 0.5.4
+
+The [local upgrade tool](local-deployment.md#upgrade-from-054) was tested
+with a disposable 0.5.4 operator, provider and consumer running EDC 0.13.0.
+The emulated 0.5.4 catalog failed a SPARQL query on the ARM64 host, so the
+rehearsal used a native build from the same tag. The old deployment completed
+an exchange before the upgrade.
+
+The direct migration copied nine volumes. The new connectors initialized
+their own Flyway history through `1.6.2`. All seven inventory rows and six
+issued credentials matched the source. Four agreement records and three
+transfer records remained in the archived schemas. Both application roles
+were denied access to those schemas. New agreements had distinct IDs.
+The migrated deployment completed a transfer, token refresh and rejection
+after expiry without another bootstrap. Rollback stopped the replacement
+and preserved the original volumes.
+
+The tunnel migration backed up fourteen volumes and restored the existing
+Headscale and participant node identities. Both peers retrieved each
+other's DID documents. The transfer, token refresh and expiry checks passed
+without another enrollment. The inventory, archived history and six wallet
+credentials still matched the source after the exchange.
+
+### Wallet and application upgrades
+
+A separate Compose rehearsal started with EDC 0.12.3, IdentityHub and
+IssuerService 0.4.1, BDRS 0.6.0 and Vault 2.0.2. It kept the databases
+and Vault volumes across the service upgrade.
 
 - A transfer succeeded with existing credentials. Re-onboarding exposed a
   stale issuer endpoint and an old request ID. The endpoint migration

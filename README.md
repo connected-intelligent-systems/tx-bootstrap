@@ -13,10 +13,13 @@ earlier releases through 0.12.2 are affected by CVE-2026-126086. Read the
 [participant migration notes](docs/participant.md#connector-security-update)
 and [issuer upgrade checks](docs/security.md#upgrade-an-existing-stack)
 before starting this checkout against existing data.
+For a standard local 0.5.4 deployment, start with
+[`./upgrade.sh --check`](docs/local-deployment.md#upgrade-from-054).
 
 ## Quick start
 
-Install Docker with Compose v2, then run from the repository root:
+For a fresh deployment, install Docker with Compose v2 and run these
+commands from the repository root.
 
 ```sh
 deploy/local_compose/scripts/up.sh

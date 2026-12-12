@@ -9,7 +9,7 @@ TUNNEL_ENABLED="${TX_BOOTSTRAP_TUNNEL:-0}"
 TUNNEL_HEADSCALE_URL="http://headscale.tunnel.test"
 TUNNEL_DOMAIN="tunnel.test"
 TUNNEL_CONSUMER_HOST="bpnl00000003azqp.tunnel.test"
-TUNNEL_CONSUMER_AUTHKEY="$LOCAL_DIR/consumer/secrets/tailnet-authkey"
+TUNNEL_CONSUMER_AUTHKEY="${TX_BOOTSTRAP_TUNNEL_AUTHKEY_FILE:-$LOCAL_DIR/consumer/secrets/tailnet-authkey}"
 
 tunnel_enabled() {
     [ "$TUNNEL_ENABLED" = "1" ]
