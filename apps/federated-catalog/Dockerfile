@@ -1,8 +1,6 @@
 # syntax=docker/dockerfile:1.7
-FROM python:3.12-slim AS python-base
-RUN apt-get update \
-    && apt-get upgrade --yes \
-    && rm -rf /var/lib/apt/lists/*
+FROM python:3.12-alpine3.25 AS python-base
+RUN apk upgrade --no-cache
 
 FROM python-base AS builder
 WORKDIR /app
@@ -14,7 +12,11 @@ COPY src ./src
 RUN uv sync --frozen --no-dev
 
 FROM python-base AS runtime
-RUN groupadd --gid 10001 app && useradd --uid 10001 --gid app --create-home app
+# Only the build stage installs packages. Drop pip and its bundled wheel.
+RUN python -m pip uninstall --yes pip \
+    && rm -rf /usr/local/lib/python3.12/ensurepip \
+    && addgroup -S -g 10001 app \
+    && adduser -S -u 10001 -G app app
 WORKDIR /app
 ENV PATH=/app/.venv/bin:$PATH \
     FEDERATED_CATALOG_STORE_PATH=/data/oxigraph \

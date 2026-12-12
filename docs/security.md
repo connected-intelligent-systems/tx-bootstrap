@@ -64,7 +64,7 @@ appear more than once. A listed fix can require an upstream image rebuild.
 | -------------------------------------------------------------------------------------------- | ---: | -------: | ----------------: |
 | npm and Python lockfiles                                                                     |    0 |        0 |                 0 |
 | Operator apps, participant portal and initialization, EDC control plane and both data planes |    0 |        0 |                 0 |
-| Federated catalog, Debian packages                                                           |   47 |        0 |                 0 |
+| Federated catalog, Alpine 3.25 on ARM64 and AMD64                                            |    0 |        0 |                 0 |
 | IdentityHub 0.5.0                                                                            |   24 |        0 |                24 |
 | IssuerService 0.5.0                                                                          |   24 |        0 |                24 |
 | BDRS 0.7.0                                                                                   |    9 |        0 |                 9 |
@@ -74,6 +74,15 @@ appear more than once. A listed fix can require an upstream image rebuild.
 | Local Vault 2.2.2                                                                            |    8 |        0 |                 7 |
 | Local PostgreSQL 16.16                                                                       |  102 |        2 |                38 |
 | PostgreSQL 16.16 Alpine provisioner                                                          |   25 |        1 |                26 |
+
+The previous Debian catalog image had 47 High package findings across
+11 CVEs. The Python 3.12 Alpine image brings newer SQLite, ncurses and
+util-linux packages. Only the build stage needs pip. Trivy found no High
+or Critical issues on either architecture with the same database and
+no exclusions. [Advisory coverage varies by distribution](https://trivy.dev/docs/latest/guide/scanner/vulnerability/).
+All 36 catalog tests passed on ARM64 and in an x86-64 Linux VM with the
+SPARQL sandbox required. The ARM64 runtime also read an existing catalog
+snapshot written by the previous image.
 
 The npm baseline had 42 High and one Critical finding. The quality workflow
 now checks lockfiles including the dependencies bundled into the browser.
