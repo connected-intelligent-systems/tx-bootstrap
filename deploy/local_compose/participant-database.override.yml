@@ -63,5 +63,5 @@ services:
 
 networks:
   database:
-    name: ${COMPOSE_PROJECT_PREFIX:-tx-bootstrap}-${PARTICIPANT_ROLE:?PARTICIPANT_ROLE must be set}-database
+    name: ${COMPOSE_PROJECT_PREFIX:-tx-bootstrap-v06}-${PARTICIPANT_ROLE:?PARTICIPANT_ROLE must be set}-database
     external: true

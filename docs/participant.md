@@ -25,65 +25,19 @@ through 0.5.4 are affected. Isolate affected participants from untrusted
 peers until replaced. Review agreements and transfers accepted during the
 exposure window before resuming data exchange.
 
-### Existing databases
+### Fresh installation required
 
-**Do not point 0.12.3 at a 0.13.0 connector database.** In an isolated
-rehearsal the control plane reported healthy, then the catalog task failed
-with `relation "edc_federated_catalog" does not exist`. The
-[0.13.0 migrations](https://github.com/eclipse-tractusx/tractusx-edc/tree/0.13.0/edc-extensions/migrations/connector-migration/src/main/resources/migrations/connector)
-drop that cache table and add columns for claims and data address aliases.
-Check the connector database as its owner.
-
-```sql
-SELECT version, description, success FROM flyway_schema_history
-ORDER BY installed_rank DESC LIMIT 5;
-SELECT to_regclass('edc_federated_catalog');
-```
-
-The 0.12.3 connector migrations end at `1.6.2`. Version 0.13.0 adds `1.7.0`,
-`1.8.0` and `1.9.0`. Do not delete migration history or reset persistent
-volumes. The tx-bootstrap federated catalog has separate storage.
-
-For the standard local 0.5.4 Compose stack, the
-[upgrade tool](local-deployment.md#upgrade-from-054) preserves the old schema
-on a private copy and imports the connector inventory into a clean schema.
-The archived records remain separate from the active connector.
-
-### Rehearse with a separate connector database
-
-1. Pause exchanges and take a consistent backup of PostgreSQL, Vault and
-   application state. Record the assets, policies, contract definitions and
-   outstanding work for each participant. Restore the backup in isolation
-   with no access to live peers or external callbacks.
-2. Keep the restored wallets, portal databases and Vault mounts. Provision
-   a new empty connector database per participant. Point **both** planes at
-   the same new database using `PARTICIPANT_EDC_JDBC_URL` in source Compose.
-   If a provisioner uses `PARTICIPANT_EDC_DB_NAME`, update that name too.
-3. Start the matching components below. Check for successful migration to
-   `1.6.2`, the presence of `edc_federated_catalog` and no catalog errors.
-   Republish the reviewed policies, assets and contract definitions from
-   their source. Compare their IDs and contents with the intended configuration.
-4. Negotiate new agreements and transfers. Confirm that the application
-   receives data using newly issued access tokens. Review unfinished orders
-   before resuming them to avoid duplicate work.
-
-This procedure keeps the old agreements, transfers and claims in the original
-database for reconciliation. They will **not** appear in the new connector.
-Archive the old database securely and keep it offline. If you need the
-history in the active connector, plan a separate data conversion before
-switching over.
+Start 0.6.0 with empty databases, Vault storage and catalog volumes.
+**Do not run EDC 0.12.3 against a 0.13.0 database.** The newer schema
+contains incompatible migrations. Editing migration history can corrupt
+the connector state. Keep backups offline for audit and follow the
+[replacement procedure](security.md#replace-an-affected-deployment).
 
 ### Deploy matching participant components
 
-- Follow the [wallet and issuer upgrade steps](security.md#upgrade-an-existing-stack).
-  An existing issuer can keep advertising the old credential request URL
-  even after its image is updated.
-- Replace the participant deployment artifact, control plane, data plane,
-  portal and federated catalog together. Published Compose artifacts pin
-  digests. Changing a tag in an old environment file can leave the old images
-  in place. Check the rendered images and any Helm overrides.
-- When testing an unreleased checkout, build the participant images locally.
-  The published 0.5.4 artifacts predate this change.
+- Start from the 0.6.0 configuration. Deploy the participant, control plane,
+  data plane, portal and federated catalog together. Published Compose
+  artifacts pin image digests. Check rendered images and Helm overrides.
 - Source Compose requires `EDC_CONTROLPLANE_IMAGE` and `EDC_DATAPLANE_IMAGE`.
   Remove the obsolete `TRACTUSX_EDC_TAG`. Use the
   [tx-bootstrap control plane](../apps/edc-controlplane/README.md) built on

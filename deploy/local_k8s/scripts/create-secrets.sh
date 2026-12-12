@@ -7,7 +7,7 @@ source "$(cd "$(dirname "${BASH_SOURCE[0]}")" && pwd)/lib.sh"
 require_commands kubectl
 check_context
 
-postgres_host="tx-postgres-rw.tx-infra.svc.cluster.local"
+postgres_host="tx-postgres-rw.tx-infra"
 
 create_secret_manifest tx-infra tx-operator-database-passwords \
     "$GENERATED_DIR/operator-database-passwords.yaml" \

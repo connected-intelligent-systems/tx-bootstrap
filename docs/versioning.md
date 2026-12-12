@@ -6,16 +6,17 @@ components keep their upstream versions.
 
 ## Choose a build
 
-**Security notice.** The connector defaults in tx-bootstrap through `0.5.4`
-are affected by [CVE-2026-126086](https://www.eclipse.org/lists/tractusx-dev/msg00787.html).
-For participants, use a build containing the
-[connector security update](participant.md#connector-security-update).
-The versions below illustrate the tag format.
+**All releases through 0.5.4 are deprecated and unsupported.** The default
+connectors are affected by [CVE-2026-126086](https://www.eclipse.org/lists/tractusx-dev/msg00787.html).
+0.6.0 starts a new support baseline and requires a
+[fresh installation](security.md#replace-an-affected-deployment).
+Historical tags remain available for traceability. The examples below show
+the tag format.
 
 | Build       | Version format           | Use                              |
 | ----------- | ------------------------ | -------------------------------- |
-| Release     | `0.5.4`                  | A published, fixed stack version |
-| Development | `0.5.4-dev.sha.<commit>` | A specific build from `main`     |
+| Release     | `0.6.0`                  | A published, fixed stack version |
+| Development | `0.6.0-dev.sha.<commit>` | A specific build from `main`     |
 | Local       | `local`                  | Images built from your checkout  |
 
 Prefer an explicit release, development version, or digest for repeatable
@@ -24,10 +25,10 @@ deployments. Floating aliases such as `latest` can change.
 ## Prepare a release
 
 From the repository root, set the next version and validate it. For example,
-to prepare a patch after `0.5.4`:
+to prepare a patch after `0.6.0`:
 
 ```sh
-npm run version:set -- 0.5.5
+npm run version:set -- 0.6.1
 npm run version:check
 ```
 
@@ -51,6 +52,12 @@ also publish immutable development builds. See the
 [release workflow](../.github/workflows/release.yml) for the publication steps.
 
 ## Release notes
+
+- [0.6.0](releases/0.6.0.md) — Fresh installation required, connector security fix and updated services
+
+### Deprecated releases
+
+The following versions and all earlier 0.1.x builds are affected. Keep them offline.
 
 - [0.5.4](releases/0.5.4.md) — Quick catalog retries and a refresh button, onboarding a revoked BPN again
 - [0.5.3](releases/0.5.3.md) — Compose gateways follow recreated services, local Kubernetes ingress address

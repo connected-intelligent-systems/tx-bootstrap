@@ -1,4 +1,4 @@
-name: ${COMPOSE_PROJECT_PREFIX:-tx-bootstrap}-consumer
+name: ${COMPOSE_PROJECT_PREFIX:-tx-bootstrap-v06}-consumer
 
 include:
   - path:

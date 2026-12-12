@@ -17,6 +17,25 @@ The scripts use [local.env.example](local.env.example). To use a custom copy,
 export `TX_BOOTSTRAP_K8S_ENV_FILE` with its absolute path. The committed
 credentials are for this local cluster only.
 
+## Replace an older installation
+
+**0.6.0 requires a fresh install.** The local startup script refuses
+pre-0.6 application and infrastructure namespaces before applying changes.
+Use a fresh dedicated cluster and a clean checkout, or retire the old demo
+first. See the [security review](../../docs/security.md).
+
+1. Confirm the context with `kubectl config current-context` and inspect
+   `helm list -A` and `kubectl get pvc -A`. Preserve audit records and
+   quiesce writes before backing up all databases, Vault storage, catalog
+   volumes, Secrets, recovery material and the private `.generated/` directory.
+   Encrypt the backups and test recovery offline.
+2. On a dedicated, disposable cluster only, use the
+   [destructive reset](#stop-or-reset) from the old checkout if the old
+   installation can be discarded. A normal stop retains old storage.
+3. Start from the new `local.env.example` without old generated files,
+   credentials or image overrides. Follow [Start and inspect](#start-and-inspect)
+   and enroll participants again.
+
 ## Start and inspect
 
 Run from the repository root:
@@ -44,8 +63,8 @@ Desktop's port forwarding.
 
 Rancher Desktop can assign its VM a new address after a restart. The
 participants then no longer reach each other, and `verify.sh` reports the old
-and new address. Reinstall with `down.sh --volumes` and `up.sh`, or add the old
-address in the VM until its next restart:
+and new address. To keep the data, add the old address in the VM until
+its next restart. For disposable installations, see [Stop or reset](#stop-or-reset).
 
 ```sh
 rdctl shell sudo ip addr add <old address>/32 dev vznat
@@ -63,7 +82,11 @@ Remove application releases while keeping PostgreSQL and Vault data:
 deploy/local_k8s/scripts/down.sh
 ```
 
-To delete local infrastructure and persistent state too:
+**Destructive reset.** This command deletes the entire `tx-operator`,
+`tx-provider`, `tx-consumer`, `tx-infra` and `cnpg-system` namespaces,
+including persistent claims. It also uninstalls the CloudNativePG operator.
+Run it only on a dedicated local cluster after verifying backups and
+confirming no other workloads depend on those resources.
 
 ```sh
 deploy/local_k8s/scripts/down.sh --volumes

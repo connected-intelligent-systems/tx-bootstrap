@@ -1,4 +1,4 @@
-name: ${COMPOSE_PROJECT_PREFIX:-tx-bootstrap}-tunnel
+name: ${COMPOSE_PROJECT_PREFIX:-tx-bootstrap-v06}-tunnel
 
 # Local tunnel for TX_BOOTSTRAP_TUNNEL=1: the reusable tunnel ingress plus a
 # throwaway Headscale, with an HTTP-only ingress on the shared local "internet"

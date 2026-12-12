@@ -37,7 +37,7 @@ spec:
                 name: DATABASE_PROVISION_ROOT,
                 value: /opt/tx-bootstrap/database,
               }
-            - { name: PGHOST, value: tx-postgres-rw.tx-infra.svc.cluster.local }
+            - { name: PGHOST, value: tx-postgres-rw }
             - { name: PGPORT, value: "5432" }
             - { name: PGDATABASE, value: postgres }
             - { name: PGSSLMODE, value: disable }
@@ -114,7 +114,7 @@ spec:
                 name: DATABASE_PROVISION_ROOT,
                 value: /opt/tx-bootstrap/database,
               }
-            - { name: PGHOST, value: tx-postgres-rw.tx-infra.svc.cluster.local }
+            - { name: PGHOST, value: tx-postgres-rw }
             - { name: PGPORT, value: "5432" }
             - { name: PGDATABASE, value: postgres }
             - { name: PGSSLMODE, value: disable }
@@ -208,7 +208,7 @@ spec:
                 name: DATABASE_PROVISION_ROOT,
                 value: /opt/tx-bootstrap/database,
               }
-            - { name: PGHOST, value: tx-postgres-rw.tx-infra.svc.cluster.local }
+            - { name: PGHOST, value: tx-postgres-rw }
             - { name: PGPORT, value: "5432" }
             - { name: PGDATABASE, value: postgres }
             - { name: PGSSLMODE, value: disable }

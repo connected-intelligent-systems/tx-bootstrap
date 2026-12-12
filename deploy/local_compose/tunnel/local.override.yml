@@ -30,7 +30,7 @@ services:
 
 networks:
   internet:
-    name: ${TX_BOOTSTRAP_PUBLIC_NETWORK:-tx-bootstrap-public}
+    name: ${TX_BOOTSTRAP_PUBLIC_NETWORK:-tx-bootstrap-v06-public}
     external: true
 
 configs:

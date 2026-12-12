@@ -20,9 +20,10 @@ For a reusable deployment, provision PostgreSQL and Vault first, then configure
 the [Compose application](../deploy/README.md) or
 [operator Helm chart](../deploy/helm/operator/README.md).
 
-When upgrading an existing issuer, check the
-[published credential endpoint](security.md#upgrade-an-existing-stack)
-before accepting new onboarding requests.
+For 0.6.0, initialize a new issuer with empty databases and Vault storage.
+[Retire the old deployment](security.md#replace-an-affected-deployment)
+and re-enroll participants. Check that the issuer DID document advertises
+a credential service URL ending in `/v1beta/participants/<context>`.
 
 ## Onboard a participant
 

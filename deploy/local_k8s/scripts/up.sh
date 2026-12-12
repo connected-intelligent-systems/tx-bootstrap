@@ -8,6 +8,16 @@ source "$SCRIPT_DIR/lib.sh"
 require_commands docker helm jq kubectl openssl sed
 check_context
 
+# Check before applying namespaces or changing shared infrastructure.
+for namespace in tx-infra tx-operator tx-provider tx-consumer; do
+    layout="$(kubectl --context "$KUBE_CONTEXT" get namespace "$namespace" --ignore-not-found \
+        -o 'go-template={{.metadata.name}}:{{index .metadata.labels "tx-bootstrap.tractusx.org/storage"}}')"
+    if [ -n "$layout" ] && [ "$layout" != "$namespace:0.6" ]; then
+        echo "Refusing to reuse $namespace. Use a fresh cluster for 0.6. See deploy/local_k8s/README.md." >&2
+        exit 1
+    fi
+done
+
 kubectl --context "$KUBE_CONTEXT" apply -f "$K8S_DIR/namespaces.yaml"
 
 helm repo add cnpg https://cloudnative-pg.github.io/charts --force-update

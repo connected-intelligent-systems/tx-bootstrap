@@ -1,5 +1,10 @@
 # Operator chart
 
+> **Install 0.6.0 with empty storage.** Use a new release, databases,
+> Vault mounts, secrets and persistent volumes. Chart hooks initialize
+> the application schema. Upgrading pre-0.6 releases in place is unsupported.
+> See the [replacement procedure](../../../docs/security.md#replace-an-affected-deployment).
+
 Deploy the operator console, public onboarding API, issuer services, BDRS,
 and issuer DID gateway. PostgreSQL and Vault must be provisioned separately.
 See the [shared Helm prerequisites](../README.md#before-installation).

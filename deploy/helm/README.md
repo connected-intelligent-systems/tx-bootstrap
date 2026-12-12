@@ -1,5 +1,10 @@
 # Helm charts
 
+> **Install 0.6.0 with empty storage.** Use a new release, databases,
+> Vault mounts, secrets and persistent volumes. Chart hooks initialize
+> the application schema. Upgrading pre-0.6 releases in place is unsupported.
+> See the [replacement procedure](../../docs/security.md#replace-an-affected-deployment).
+
 The charts deploy operator and participant applications to Kubernetes 1.27 or
 newer. They require externally managed PostgreSQL and Vault.
 

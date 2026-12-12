@@ -16,8 +16,10 @@ fi
 # shellcheck source=compose-lib.sh
 source "$(dirname "${BASH_SOURCE[0]}")/compose-lib.sh"
 
-PREFIX="${COMPOSE_PROJECT_PREFIX:-tx-bootstrap}"
-PUBLIC_NETWORK="${TX_BOOTSTRAP_PUBLIC_NETWORK:-tx-bootstrap-public}"
+check_local_storage
+
+PREFIX="${COMPOSE_PROJECT_PREFIX:-tx-bootstrap-v06}"
+PUBLIC_NETWORK="${TX_BOOTSTRAP_PUBLIC_NETWORK:-tx-bootstrap-v06-public}"
 CONTAINER="tx-bootstrap-bootstrap-$$"
 
 HANDOFF="$(mktemp -d)"

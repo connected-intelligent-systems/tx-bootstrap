@@ -12,7 +12,7 @@ if [ -f "$ENV_FILE" ]; then
     set +a
 fi
 
-PUBLIC_NETWORK="${TX_BOOTSTRAP_PUBLIC_NETWORK:-tx-bootstrap-public}"
+PUBLIC_NETWORK="${TX_BOOTSTRAP_PUBLIC_NETWORK:-tx-bootstrap-v06-public}"
 OPERATOR_CONSOLE_DIR="$ROOT/apps/operator-console"
 OPERATOR_ONBOARDING_SERVICE_DIR="$ROOT/apps/operator-onboarding-service"
 PARTICIPANT_INIT_DIR="$ROOT/apps/participant-init"
@@ -141,6 +141,8 @@ print_local_urls() {
     printf "  For portal credentials, see PORTAL_ADMIN_USERNAME and PORTAL_ADMIN_PASSWORD in %s\n" "$ENV_FILE"
 }
 
+check_local_storage
+
 if ! docker network inspect "$PUBLIC_NETWORK" >/dev/null 2>&1; then
     docker network create "$PUBLIC_NETWORK" >/dev/null
 fi
@@ -167,18 +169,6 @@ if tunnel_enabled; then
     [ -e "$TUNNEL_CONSUMER_AUTHKEY" ] || install -m 600 /dev/null "$TUNNEL_CONSUMER_AUTHKEY"
 fi
 compose_up operator
-if [ "${1:-}" = "--wallet-preflight" ]; then
-    # Check each existing credential's status list from the wallet network
-    # before IdentityHub can move a credential into the terminal ERROR state.
-    while read -r role url; do
-        case "$role" in provider|consumer) ;; *) exit 1 ;; esac
-        compose "$role" run --rm --no-deps -T --entrypoint wget identityhub \
-            -q -T 8 -O /dev/null "$url" </dev/null || {
-            echo "Cannot reach the issuer status list for $role" >&2
-            exit 1
-        }
-    done < "$2"
-fi
 if tunnel_enabled; then
     # The console reaches Headscale and checks tunnelled endpoints publicly.
     connect_public_dns operator operator-console
@@ -196,6 +186,4 @@ if tunnel_enabled; then
     echo "Switching to or from tunnel mode requires down.sh -v (the consumer DID changes)."
 fi
 print_local_urls
-if [ "${1:-}" != "--wallet-preflight" ]; then
-    echo "Run deploy/local_compose/scripts/bootstrap.sh after services become healthy."
-fi
+echo "Run deploy/local_compose/scripts/bootstrap.sh after services become healthy."

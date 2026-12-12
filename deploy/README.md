@@ -13,6 +13,11 @@ The local environments supply PostgreSQL and Vault. Reusable Compose
 applications and Helm charts require those services from your platform,
 including their credentials, storage, and backups.
 
+> **0.6.0 requires a fresh deployment.** Retire all earlier versions.
+> Start with empty databases, new Vault mounts and credentials, and fresh
+> catalog and tunnel volumes. See the [security review](../docs/security.md)
+> before replacing an older installation.
+
 ## Reusable Compose applications
 
 OCI-backed deployments require Docker Compose 2.34.0 or newer. The published
@@ -31,7 +36,7 @@ pin their images to digests, so image settings such as
 `OPERATOR_CONSOLE_IMAGE` are optional; set them only to run other images.
 
 For participants, read the [connector security update](../docs/participant.md#connector-security-update)
-before reusing existing data. The source manifest takes `EDC_CONTROLPLANE_IMAGE`
+before deployment. The source manifest takes `EDC_CONTROLPLANE_IMAGE`
 and `EDC_DATAPLANE_IMAGE` from your environment. Build the matching
 [control plane](../apps/edc-controlplane/README.md) and
 [data plane](../apps/edc-dataplane/README.md) or select published images
@@ -82,9 +87,8 @@ Give each participant its own KV mount or Vault instance. Initialization
 creates participant-specific signing and connector credentials there.
 
 AES aliases must contain base64-encoded 16-, 24-, or 32-byte keys. Keep those
-keys stable across restarts and upgrades. Changing them requires re-encryption
-of stored data. Existing plaintext data must be migrated before enabling
-strict encryption; the `*_ENCRYPTION_STRICT` settings control migration mode.
+keys stable across restarts. Changing them requires re-encryption of stored
+data. Enable strict encryption from the first deployment. Use the `*_ENCRYPTION_STRICT` settings.
 
 ## Public and private access
 

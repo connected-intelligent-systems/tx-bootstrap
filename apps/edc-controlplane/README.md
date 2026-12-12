@@ -23,5 +23,5 @@ When updating the base, check whether the upstream release already enforces
 deadlines. Remove the backport once the stock connector passes the
 [end-to-end test](../../deploy/local_compose/scripts/e2e-runtime.sh),
 including the expired-offer check. See the
-[migration notes](../../docs/participant.md#connector-security-update) for
+[fresh installation requirements](../../docs/participant.md#connector-security-update) for
 existing installations.

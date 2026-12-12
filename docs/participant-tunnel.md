@@ -47,7 +47,8 @@ provides the full settings reference. For Kubernetes, use the
 [participant chart's tunnel settings](../deploy/helm/participant/README.md#operator-tunnel).
 
 For Compose, keep the `tailnet-state` and `tailnet-tls-acme` volumes across
-restarts and upgrades: they store the node identity and certificate. A lost node identity
+restarts within 0.6. They store the node identity and certificate. Enroll
+a new node when replacing pre-0.6 deployments. A lost node identity
 requires a new enrollment key. Certificates are obtained and renewed through
 the tunnel using ACME; set `TAILNET_ACME_EMAIL` for the contact address or
 `TAILNET_ACME_CA_SERVER` for another certificate authority.
@@ -152,8 +153,7 @@ participant tunnel. The console exempts this endpoint from its request rate
 limit; requests without the routing token are rejected. Plain HTTP requires `TUNNEL_ROUTING_ALLOW_INSECURE_HTTP=true`
 and is only intended for isolated local tests.
 
-When upgrading an existing ingress, configure these routing settings before
-starting the new deployment. An ingress without a routing token cannot start.
+Configure these routing settings before starting the ingress. An ingress without a routing token cannot start.
 For Kubernetes, use the [operator chart settings](../deploy/helm/operator/README.md#optional-tunnel-enrollment).
 Keep the operator's issuer and onboarding endpoints publicly reachable through
 its own HTTPS ingress.
