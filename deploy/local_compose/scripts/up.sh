@@ -138,7 +138,7 @@ print_local_urls() {
     printf "    Credential endpoint:       %s\n" "$(published_url consumer public-gateway 80 "/api/credentials")"
     printf "    DID document:              %s\n" "$(published_url consumer public-gateway 80 "/${consumer_bpn}/did.json")"
     echo
-    printf "  Local portal login: %s / %s\n" "${PORTAL_ADMIN_USERNAME:-admin}" "${PORTAL_ADMIN_PASSWORD:-local-admin-password}"
+    printf "  For portal credentials, see PORTAL_ADMIN_USERNAME and PORTAL_ADMIN_PASSWORD in %s\n" "$ENV_FILE"
 }
 
 if ! docker network inspect "$PUBLIC_NETWORK" >/dev/null 2>&1; then

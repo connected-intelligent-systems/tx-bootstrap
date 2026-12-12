@@ -1,3 +1,4 @@
+import { timingSafeEqual } from "node:crypto";
 import {
   headerValue,
   requireParticipant,
@@ -9,20 +10,29 @@ import {
 
 export function createAuth(config) {
   const { mode, apiKey, header, allowedUsers } = config.adminAuth;
+  const forwarded = mode === "forwarded-header" || mode === "forwarded";
 
   function requireAdmin(request) {
     if (mode === "network" || mode === "none") return;
 
     if (mode === "api-key") {
-      if (!apiKey)
+      if (!apiKey?.trim())
         throw configurationError(
           "OPERATOR_CONSOLE_API_KEY is required when OPERATOR_CONSOLE_AUTH_MODE=api-key",
         );
-      if (request.headers["x-api-key"] === apiKey) return;
+      const value = request.headers["x-api-key"];
+      if (typeof value !== "string") throw unauthorized();
+      const supplied = Buffer.from(value);
+      const expected = Buffer.from(apiKey);
+      if (
+        supplied.length === expected.length &&
+        timingSafeEqual(supplied, expected)
+      )
+        return;
       throw unauthorized();
     }
 
-    if (mode === "forwarded-header" || mode === "forwarded") {
+    if (forwarded) {
       const user = headerValue(request.headers[header]);
       if (user && (!allowedUsers.size || allowedUsers.has(user))) return;
       throw unauthorized();
@@ -32,9 +42,9 @@ export function createAuth(config) {
   }
 
   function eventActor(request) {
-    const forwardedUser = headerValue(request.headers[header]);
-    if (forwardedUser) return forwardedUser;
-    if (request.headers["x-api-key"]) return "api-key";
+    // Attribute events only to the identity source checked by requireAdmin.
+    if (forwarded) return headerValue(request.headers[header]) || "operator";
+    if (mode === "api-key") return "api-key";
     return "operator";
   }
 

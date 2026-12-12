@@ -78,7 +78,7 @@ enroll_tunnel() {
         "${OPERATOR_CONSOLE_AUTH_HEADERS[@]}" \
         -d "{\"deploymentId\":\"${deployment_id}\"}" 2>/dev/null || true)"
     if [ "$http_code" != "201" ]; then
-        cat "$tmp"; rm -f "$tmp"
+        rm -f "$tmp"
         fail "${label} tunnel enrollment failed with HTTP ${http_code}"
     fi
     (umask 022; jq -r '.authKey' "$tmp" >/handoff/consumer-authkey.tmp)
@@ -99,7 +99,6 @@ enroll_tunnel() {
         attempt=$((attempt + 1))
         sleep 2
     done
-    printf "%s\n" "$response"
     fail "${label} did not become reachable through the tunnel"
 }
 
@@ -139,7 +138,6 @@ onboard_participant() {
     response="$(cat "$tmp")"
     rm -f "$tmp"
     if [ "$http_code" != "200" ] && [ "$http_code" != "201" ]; then
-        printf "%s\n" "$response"
         fail "${label} participant creation via admin API failed with HTTP ${http_code}"
     fi
 
@@ -166,7 +164,6 @@ onboard_participant() {
     response="$(cat "$tmp")"
     rm -f "$tmp"
     if [ "$http_code" != "200" ]; then
-        printf "%s\n" "$response"
         fail "${label} portal gateway invite attach failed with HTTP ${http_code}"
     fi
     ok "${label} portal gateway attached to operator invite"
@@ -186,7 +183,8 @@ onboard_participant() {
         attempt=$((attempt + 1))
         sleep "$CREDENTIAL_POLL_INTERVAL"
     done
-    printf "%s\n" "$response"
+    # Include progress without logging invitation data or credential payloads.
+    printf "%s" "$response" | jq -c '{state, caseState: .case.state, requestStatus: .credentialRequestStatus.status}' >&2 || true
     fail "${label} portal gateway did not finish onboarding"
 }
 

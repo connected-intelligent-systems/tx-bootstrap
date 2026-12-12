@@ -100,9 +100,14 @@ configs:
           vault secrets enable -path=secret kv-v2 >/dev/null
       fi
 
+      # Update the existing policy in place so already issued tokens lose
+      # administrative access on the next bootstrap without reissuing them.
       vault policy write local-dev-full-access - >/dev/null <<-'EOPOLICY'
-      path "*" {
-        capabilities = ["create", "read", "update", "patch", "delete", "list", "sudo"]
+      path "secret/data/*" {
+        capabilities = ["create", "read", "update", "delete"]
+      }
+      path "secret/metadata/*" {
+        capabilities = ["read", "list", "delete"]
       }
       EOPOLICY
       # Keep a valid app token. Revoking it and creating it again under the
