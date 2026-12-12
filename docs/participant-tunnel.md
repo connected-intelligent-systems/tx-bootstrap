@@ -73,7 +73,7 @@ The portal, management APIs, Vault, and PostgreSQL remain private.
 
 The tunnel needs an externally managed Headscale server, a public ingress
 host, and the console's authenticated routing endpoint. The operator console's
-integration targets Headscale 0.29.7.
+integration targets Headscale 0.29.8.
 
 ### Headscale requirements
 

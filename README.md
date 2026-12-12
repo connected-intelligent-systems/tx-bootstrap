@@ -11,6 +11,7 @@ externally managed PostgreSQL and Vault.
 **Security update for existing installations.** Tractus-X EDC 0.13.0 and
 earlier releases through 0.12.2 are affected by CVE-2026-126086. Read the
 [participant migration notes](docs/participant.md#connector-security-update)
+and [issuer upgrade checks](docs/security.md#upgrade-an-existing-stack)
 before starting this checkout against existing data.
 
 ## Quick start

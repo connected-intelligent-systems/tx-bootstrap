@@ -30,6 +30,7 @@ and Helm charts connect to PostgreSQL and Vault supplied by your platform.
 | Goal                                         | Guide                                                   |
 | -------------------------------------------- | ------------------------------------------------------- |
 | Choose a deployment format                   | [Deployment options](../deploy/README.md)               |
+| Review security findings and upgrade safely  | [Security review and upgrades](security.md)             |
 | Deploy to Kubernetes                         | [Helm charts](../deploy/helm/README.md)                 |
 | Prepare databases                            | [PostgreSQL provisioning](../deploy/database/README.md) |
 | Manage participants and invitations          | [Operator services](operator.md)                        |

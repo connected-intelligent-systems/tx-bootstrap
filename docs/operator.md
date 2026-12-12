@@ -20,6 +20,10 @@ For a reusable deployment, provision PostgreSQL and Vault first, then configure
 the [Compose application](../deploy/README.md) or
 [operator Helm chart](../deploy/helm/operator/README.md).
 
+When upgrading an existing issuer, check the
+[published credential endpoint](security.md#upgrade-an-existing-stack)
+before accepting new onboarding requests.
+
 ## Onboard a participant
 
 1. Create the participant in the operator console and confirm its assigned

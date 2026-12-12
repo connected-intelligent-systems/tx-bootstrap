@@ -47,6 +47,7 @@ nav:
       - Operator chart: deployment/helm/operator.md
       - Participant chart: deployment/helm/participant.md
   - Operations:
+      - Security review and upgrades: security.md
       - Operator services: operator.md
       - Participant runtime: participant.md
       - Participant tunnel: participant-tunnel.md

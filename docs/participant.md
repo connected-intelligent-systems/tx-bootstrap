@@ -70,6 +70,9 @@ switching over.
 
 ### Deploy matching participant components
 
+- Follow the [wallet and issuer upgrade steps](security.md#upgrade-an-existing-stack).
+  An existing issuer can keep advertising the old credential request URL
+  even after its image is updated.
 - Replace the participant deployment artifact, control plane, data plane,
   portal and federated catalog together. Published Compose artifacts pin
   digests. Changing a tag in an old environment file can leave the old images
@@ -87,7 +90,7 @@ switching over.
   Both use the same 0.12.3 runtime. Rebuild any custom data planes.
   Helm uses `dataPlane.image` with the stack version.
 - Custom control-plane settings use `TX_EDC_IAM_IATP_*` and
-  `EDC_IAM_TRUSTED-ISSUER_*`. IdentityHub 0.4.1 still uses plain participant
+  `EDC_IAM_TRUSTED-ISSUER_*`. IdentityHub 0.5.0 uses plain participant
   BPNs in credential URLs. If multiple participants share a Docker network,
   use a unique wallet hostname per participant in both
   `TX_EDC_IAM_IATP_CREDENTIALSERVICE_URL` and `EDC_IAM_STS_OAUTH_TOKEN_URL`.
