@@ -20,9 +20,11 @@ database or a wallet with an obsolete issuer URL. Review both before cutover.
    and IssuerService 0.5.0. The BDRS default is 0.7.0.
 4. Inspect the issuer DID document at its published address. Find the
    `IssuerService` entry ending in `#credential-service`. A new issuer
-   advertises `/v1beta/participants/<context>`. If an existing issuer still
-   advertises `/v1alpha/participants/<context>`, stop IssuerService and run
-   the [endpoint migration](../deploy/database/sql/upgrade-issuer-endpoint.sql)
+   advertises `/v1beta/participants/<context>`. Before taking the issuer
+   offline, stop the participant IdentityHub services that depend on its
+   status lists. If the issuer advertises `/v1alpha/participants/<context>`,
+   stop IssuerService and run the
+   [endpoint migration](../deploy/database/sql/upgrade-issuer-endpoint.sql)
    as the owner of the **IssuerService database**. Use the existing DID,
    context and exact issuance base URL without a trailing slash. Supply
    connection credentials through PostgreSQL's normal credential store.
@@ -40,13 +42,39 @@ keys. Expect `UPDATE 1` on the first run and `UPDATE 0` on a repeat.
 If the old URL remains, check the inputs and any custom DID publisher
 before continuing. Restart IssuerService and verify the published URL.
 
+### Protect existing wallet credentials
+
+Bring the issuer and its gateway up first. Check that the status list URLs
+in the existing credentials resolve and return HTTP 200 from each wallet's
+network before starting IdentityHub. Local Compose now connects each wallet
+to the shared network at container creation. Keep the status lists available
+throughout operation, including during maintenance.
+
+[Tractus-X IdentityHub 0.5.0](https://github.com/eclipse-tractusx/tractusx-identityhub/releases/tag/v0.5.0)
+uses a [credential watchdog](https://github.com/eclipse-edc/IdentityHub/blob/v0.18.0/extensions/common/credential-watchdog/src/main/java/org/eclipse/edc/identityhub/common/credentialwatchdog/CredentialWatchdog.java)
+that can mark credentials `ERROR` when a status check fails. Subsequent
+checks skip that state. If this happens, pause exchanges, restore access
+to the issuer and check the issuer's revocation records. Request fresh
+credentials through authorized onboarding when appropriate. Never reset
+the status in SQL or disable revocation checks.
+
+For a read-only check, run this query in each participant's **wallet database**
+before the upgrade and again after the first status check. In these versions,
+`500` means `ISSUED` and `-100` means `ERROR`. The query omits credential
+contents.
+
+```sql
+SELECT id, vc_state FROM credential_resource ORDER BY id;
+```
+
 ### Verify the upgrade
 
 1. Run initialization again. Existing local Vault application tokens inherit
-   the narrower policy after Vault initialization runs. Verify the DID keys,
-   request fresh credentials and check each credential's issuer, subject,
-   validity and wallet state. A completed request can coexist with an invalid
-   credential. Investigate any wallet error before resuming exchanges.
+   the narrower policy after Vault initialization runs. Verify the DID keys
+   and compare credential IDs and wallet states with the backup before
+   testing fresh issuance. Check each credential's issuer, subject and
+   validity. A completed request can coexist with an invalid credential.
+   Investigate any wallet error before resuming exchanges.
 2. Confirm discovery, negotiation, an actual data read and rejection after
    expiry. Test both a fresh participant and a returning participant. The
    [local demo](local-deployment.md) recreates onboarding records, so use its
@@ -109,10 +137,17 @@ requires its own migration.
   updated one record on the first run and zero on the second. New onboarding
   cases now use the case ID for credential requests so the wallet can
   distinguish them from previous requests for the same participant.
-- During the upgrade, one wallet reported `ERROR` for existing credentials.
-  The cause remains unconfirmed. Fresh issuance restored the exchange.
-  The portal now displays the wallet state even when a credential body is
-  present. It still requires a valid issued credential for onboarding.
+- We compared two copies of the same provider wallet. With the previous
+  network configuration, the watchdog logged
+  `UnknownHostException: issuer-did` and marked all three credentials
+  `ERROR`. They stayed in that state after connectivity returned. The
+  second copy had network access at startup, fetched the status list and
+  kept all three credentials `ISSUED`. The original incident lacked logs
+  to confirm the same cause.
+- We then upgraded both original wallets without reissuing credentials.
+  All six remained `ISSUED`, with unchanged IDs and signed contents after
+  the exchange. The local end-to-end test checks issuer access from a new
+  container for each wallet, before any manual network connections.
 - Both the upgraded and fresh stacks completed discovery, negotiation,
   transfer, token refresh and rejection after expiry. Tests also checked
   scoped reads, denied writes, client rotation and revocation, and denied
@@ -121,8 +156,10 @@ requires its own migration.
   unseal.
 - The direct provider and tunnelled consumer completed enrollment,
   discovery, transfer, token refresh and expiry checks on a separate local
-  stack. The standalone tunnel test checked participant TLS, throttling
-  and route withdrawal with a local certificate authority.
+  stack. Recreating each wallet independently of `up.sh` preserved all
+  six credentials. Both new containers fetched their status lists. The
+  standalone tunnel test checked participant TLS, throttling and route
+  withdrawal with a local certificate authority.
 - Both Helm charts passed the configuration checks and were packaged
   locally. The review did not include a live Kubernetes rollout.
 

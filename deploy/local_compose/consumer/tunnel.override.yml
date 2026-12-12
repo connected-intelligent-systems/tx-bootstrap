@@ -17,8 +17,3 @@ services:
       public: {}
       # Outbound path to Headscale through the local "internet".
       internet: {}
-
-networks:
-  internet:
-    name: ${TX_BOOTSTRAP_PUBLIC_NETWORK:-tx-bootstrap-public}
-    external: true

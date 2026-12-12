@@ -172,9 +172,9 @@ if tunnel_enabled; then
     connect_public_dns operator operator-console
 fi
 compose_up provider
-connect_public_dns provider identityhub controlplane dataplane participant-portal-backend federated-catalog
+connect_public_dns provider controlplane dataplane participant-portal-backend federated-catalog
 compose_up consumer
-connect_public_dns consumer identityhub controlplane dataplane participant-portal-backend federated-catalog
+connect_public_dns consumer controlplane dataplane participant-portal-backend federated-catalog
 
 echo "tx-bootstrap local stack started."
 echo "Public network: $PUBLIC_NETWORK"

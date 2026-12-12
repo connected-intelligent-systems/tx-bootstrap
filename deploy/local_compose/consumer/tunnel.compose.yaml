@@ -10,6 +10,7 @@ include:
       - ../participant-vault.override.yml
       - ../participant-database.override.yml
       - ../participant-auth.override.yml
+      - ../participant-network.override.yml
       - compose.override.yml
       - ../../compose/participant.tailnet.override.yaml
       - tunnel.override.yml

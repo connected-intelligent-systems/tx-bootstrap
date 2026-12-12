@@ -125,7 +125,11 @@ services:
       retries: 30
       start_period: 30s
     networks:
-      backend: {}
+      # On shared networks "identityhub" can refer to either participant.
+      # Use the same role-specific name for initialization and runtime calls.
+      backend:
+        aliases:
+          - ${PARTICIPANT_ROLE:?PARTICIPANT_ROLE must be set}-identityhub
       egress: {}
       internal:
         aliases:
@@ -146,8 +150,8 @@ services:
       IDENTITYHUB_API_KEY: ${IDENTITYHUB_API_KEY:-}
       IDENTITYHUB_SUPERUSER_API_KEY_ALIAS: ${IDENTITYHUB_SUPERUSER_API_KEY_ALIAS:-super-user-apikey}
       VAULT_TOKEN: "${VAULT_TOKEN:?VAULT_TOKEN must be set}"
-      IDENTITYHUB_IDENTITY_URL: "http://identityhub:8082/api/identity"
-      IDENTITYHUB_HEALTH_URL: "http://identityhub:8081/api/check/readiness"
+      IDENTITYHUB_IDENTITY_URL: "http://${PARTICIPANT_ROLE:?PARTICIPANT_ROLE must be set}-identityhub:8082/api/identity"
+      IDENTITYHUB_HEALTH_URL: "http://${PARTICIPANT_ROLE:?PARTICIPANT_ROLE must be set}-identityhub:8081/api/check/readiness"
       VAULT_ADDR: "${VAULT_URL:?VAULT_URL must be set}"
       VAULT_SECRET_PATH: "/v1/secret"
       PARTICIPANT_INIT_MARKER_ALIAS: "${PARTICIPANT_INIT_MARKER_ALIAS:-}"
@@ -177,10 +181,10 @@ services:
       EDC_IAM_ISSUER_ID: "did:web:${PARTICIPANT_DID_HOST:?PARTICIPANT_DID_HOST must be set}:${PARTICIPANT_BPN:?PARTICIPANT_BPN must be set}"
       EDC_IAM_DID_WEB_USE_HTTPS: "${USE_HTTPS_DID_WEB:-true}"
       EDC_IAM_CREDENTIAL_REVOCATION_MIMETYPE: "application/json"
-      EDC_IAM_STS_OAUTH_TOKEN_URL: "http://identityhub:8087/api/sts/token"
+      EDC_IAM_STS_OAUTH_TOKEN_URL: "http://${PARTICIPANT_ROLE:?PARTICIPANT_ROLE must be set}-identityhub:8087/api/sts/token"
       EDC_IAM_STS_OAUTH_CLIENT_ID: "did:web:${PARTICIPANT_DID_HOST:?PARTICIPANT_DID_HOST must be set}:${PARTICIPANT_BPN:?PARTICIPANT_BPN must be set}"
       EDC_IAM_STS_OAUTH_CLIENT_SECRET_ALIAS: "sts-oauth-client-secret"
-      TX_EDC_IAM_IATP_CREDENTIALSERVICE_URL: "http://identityhub:8083/api/credentials/v1/participants/${PARTICIPANT_BPN:?PARTICIPANT_BPN must be set}"
+      TX_EDC_IAM_IATP_CREDENTIALSERVICE_URL: "http://${PARTICIPANT_ROLE:?PARTICIPANT_ROLE must be set}-identityhub:8083/api/credentials/v1/participants/${PARTICIPANT_BPN:?PARTICIPANT_BPN must be set}"
       TX_EDC_IAM_IATP_DEFAULT_SCOPES_MEMBERSHIP_ALIAS: "org.eclipse.tractusx.vc.type"
       TX_EDC_IAM_IATP_DEFAULT_SCOPES_MEMBERSHIP_TYPE: "MembershipCredential"
       TX_EDC_IAM_IATP_DEFAULT_SCOPES_MEMBERSHIP_OPERATION: "read"
@@ -248,7 +252,7 @@ services:
       EDC_IAM_ISSUER_ID: "did:web:${PARTICIPANT_DID_HOST:?PARTICIPANT_DID_HOST must be set}:${PARTICIPANT_BPN:?PARTICIPANT_BPN must be set}"
       EDC_IAM_DID_WEB_USE_HTTPS: "${USE_HTTPS_DID_WEB:-true}"
       EDC_IAM_CREDENTIAL_REVOCATION_MIMETYPE: "application/json"
-      EDC_IAM_STS_OAUTH_TOKEN_URL: "http://identityhub:8087/api/sts/token"
+      EDC_IAM_STS_OAUTH_TOKEN_URL: "http://${PARTICIPANT_ROLE:?PARTICIPANT_ROLE must be set}-identityhub:8087/api/sts/token"
       EDC_IAM_STS_OAUTH_CLIENT_ID: "did:web:${PARTICIPANT_DID_HOST:?PARTICIPANT_DID_HOST must be set}:${PARTICIPANT_BPN:?PARTICIPANT_BPN must be set}"
       EDC_IAM_STS_OAUTH_CLIENT_SECRET_ALIAS: "sts-oauth-client-secret"
       WEB_HTTP_PORT: "8080"
@@ -381,7 +385,7 @@ services:
       ONBOARDING_DID: "${ONBOARDING_DID:-did:web:${PARTICIPANT_DID_HOST:?PARTICIPANT_DID_HOST must be set}:${PARTICIPANT_BPN:?PARTICIPANT_BPN must be set}}"
       ONBOARDING_DSP_ENDPOINT: "${ONBOARDING_DSP_ENDPOINT:-${PUBLIC_DSP_CALLBACK_ADDRESS:-https://${PARTICIPANT_PUBLIC_HOST:?PARTICIPANT_PUBLIC_HOST must be set}/api/v1/dsp}}"
       ONBOARDING_CREDENTIAL_SERVICE_ENDPOINT: "${ONBOARDING_CREDENTIAL_SERVICE_ENDPOINT:-https://${PARTICIPANT_PUBLIC_HOST:?PARTICIPANT_PUBLIC_HOST must be set}/api/credentials}"
-      IDENTITYHUB_IDENTITY_API_URL: "http://identityhub:8082/api/identity"
+      IDENTITYHUB_IDENTITY_API_URL: "http://${PARTICIPANT_ROLE:?PARTICIPANT_ROLE must be set}-identityhub:8082/api/identity"
       IDENTITYHUB_PARTICIPANT_CONTEXT_ID: "${IDENTITYHUB_PARTICIPANT_CONTEXT_ID:-${PARTICIPANT_BPN:?PARTICIPANT_BPN must be set}}"
       IDENTITYHUB_API_KEY: "${IDENTITYHUB_API_KEY:-}"
       IDENTITYHUB_VAULT_URL: "${VAULT_URL:?VAULT_URL must be set}"

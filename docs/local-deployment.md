@@ -83,8 +83,11 @@ Stop the stack and keep its PostgreSQL and Vault data:
 deploy/local_compose/scripts/down.sh
 ```
 
-A later `up.sh` reuses the stored data. Local Vault unsealing is automated for
-this demo; reusable deployments must manage Vault themselves.
+A later `up.sh` reuses the stored data. For an issuer upgrade, stop both
+participant wallets before interrupting the issuer's status lists. See
+[protect existing wallet credentials](security.md#protect-existing-wallet-credentials).
+Local Vault unsealing is automated for this demo. Reusable deployments must
+manage Vault themselves.
 
 To delete the local demo data as well:
 

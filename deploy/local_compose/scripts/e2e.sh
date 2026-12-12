@@ -13,6 +13,9 @@ if [ -f "$ENV_FILE" ]; then
     set +a
 fi
 
+# shellcheck source=compose-lib.sh
+source "$(dirname "${BASH_SOURCE[0]}")/compose-lib.sh"
+
 PREFIX="${COMPOSE_PROJECT_PREFIX:-tx-bootstrap}"
 PUBLIC_NETWORK="${TX_BOOTSTRAP_PUBLIC_NETWORK:-tx-bootstrap-public}"
 CONTAINER="tx-bootstrap-e2e-$$"
@@ -25,6 +28,18 @@ trap cleanup EXIT
 docker network inspect "$PUBLIC_NETWORK" >/dev/null
 docker network inspect "${PREFIX}-consumer-internal" >/dev/null
 docker network inspect "${PREFIX}-provider-internal" >/dev/null
+
+echo "=== Wallet connectivity at container creation ==="
+# A fresh one-off container sees only the networks declared in Compose.
+# Testing the running wallet would miss a late network attachment by up.sh.
+for role in provider consumer; do
+    compose "$role" run --rm --no-deps -T --entrypoint wget identityhub \
+        -q -T 5 -O /dev/null "http://${ISSUER_DID_HOST:-issuer-did}/${BPN_ISSUER:-BPNL00000003CRHK}/did.json" || {
+        echo "The $role wallet cannot reach the issuer at startup" >&2
+        exit 1
+    }
+    echo "  $role wallet can reach the issuer at startup"
+done
 
 echo "=== Local Vault application tokens ==="
 for role in operator provider consumer; do
