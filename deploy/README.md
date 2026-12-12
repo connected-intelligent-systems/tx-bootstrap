@@ -11,7 +11,8 @@ The local environments supply PostgreSQL and Vault. Reusable Compose
 applications and Helm charts require those services from your platform,
 including their credentials, storage, and backups.
 
-For 0.6.0, [start with empty storage](../docs/security.md#replace-an-affected-deployment).
+Keep existing 0.6.0 storage when updating to 0.6.1. For releases through
+0.5.4, [start with empty storage](../docs/security.md#replace-an-affected-deployment).
 
 ## Reusable Compose applications
 

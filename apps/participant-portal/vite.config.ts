@@ -1,3 +1,4 @@
+import { browserLicenses } from '../../scripts/browser-licenses'
 import path from 'path'
 import { defineConfig } from 'vite'
 import react from '@vitejs/plugin-react'
@@ -14,7 +15,7 @@ const reactAliases = [
 
 // https://vitejs.dev/config/
 export default defineConfig({
-  plugins: [react()],
+  plugins: [react(), browserLicenses('@fontsource/roboto')],
   resolve: {
     alias: reactAliases,
     dedupe: ['react', 'react-dom'],

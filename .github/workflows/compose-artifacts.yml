@@ -7,6 +7,9 @@ on:
       - "deploy/compose/**"
       - "deploy/database/**"
       - "deploy/local_compose/**"
+      - "LICENSE"
+      - "scripts/compose-image-defaults.sh"
+      - "scripts/check-licenses.mjs"
       - ".github/workflows/compose-artifacts.yml"
       - ".github/workflows/docker-images.yml"
   workflow_dispatch:
@@ -181,6 +184,9 @@ jobs:
             -u PARTICIPANT_INIT_IMAGE -u PARTICIPANT_PORTAL_BACKEND_IMAGE -u FEDERATED_CATALOG_IMAGE \
             -u EDC_CONTROLPLANE_IMAGE -u EDC_DATAPLANE_IMAGE \
             docker compose ${{ steps.files.outputs.args }} config --quiet)
+          (cd "$work" && docker compose ${{ steps.files.outputs.args }} config \
+            --no-interpolate --no-env-resolution --no-consistency --format json) \
+            | node scripts/check-licenses.mjs compose
 
       - name: Log in to GitHub Container Registry
         if: github.event_name != 'pull_request'
@@ -226,4 +232,7 @@ jobs:
             export FEDERATED_CATALOG_IMAGE="$registry/tx-bootstrap-federated-catalog:$image_tag"
             docker compose ${{ steps.files.outputs.args }} \
               publish "$tag" --resolve-image-digests --yes
+            docker compose -f "oci://$tag" config \
+              --no-interpolate --no-env-resolution --no-consistency --format json \
+              | node scripts/check-licenses.mjs compose
           done <<< "$ARTIFACT_TAGS"

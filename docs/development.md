@@ -21,6 +21,20 @@ the network enrollment integration tests. Without it, that suite is skipped.
 [Documentation builds](documentation.md) and [live exchanges](local-deployment.md#start-and-verify)
 run separately.
 
+## License checks
+
+All Dockerfiles use the repository root as the build context so they can
+include the same license files. For example, run
+`docker build -f apps/participant-init/Dockerfile -t participant-init:test .`
+and `node scripts/check-licenses.mjs image participant-init participant-init:test`.
+
+`npm run verify` checks the source notices and both built web bundles.
+When updating a browser dependency, verify the license and any notice in
+its npm archive. If a text is missing, record its upstream source, add the
+text to [licenses/browser](../licenses/browser/) and update the exact
+version in [the build plugin](../scripts/browser-licenses.ts). Check
+[third-party notices](../THIRD_PARTY_NOTICES.md) when changing dependencies.
+
 ## Work on one application
 
 Use npm workspaces to run an application's scripts. For example:

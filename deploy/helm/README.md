@@ -13,7 +13,8 @@ For a complete local installation, use
 
 ## Before installation
 
-Install 0.6.0 on [empty storage](../../docs/security.md#replace-an-affected-deployment).
+Keep existing 0.6.0 storage for 0.6.1. To replace a deployment through
+0.5.4, start with [empty storage](../../docs/security.md#replace-an-affected-deployment).
 The chart hooks initialize schemas. They cannot migrate a pre-0.6 stack.
 
 1. [Provision PostgreSQL databases](../database/README.md) and Vault secrets.

@@ -48,7 +48,7 @@ const document = {
     title: 'tx-bootstrap Participant API',
     version: '1.0.0',
     description:
-      'Participant-facing API for scoped API clients. It exposes only the operations listed here; other native EDC management operations are rejected by the gateway.',
+      'DFKI adapted the Tractus-X EDC control-plane API for tx-bootstrap. This gateway selects operations, remaps paths, changes authentication and responses, and adds catalog and proxy APIs for scoped clients. Other native management operations are rejected.',
     license: upstream.info.license,
   },
   externalDocs: {

@@ -2,7 +2,7 @@
 
 Deploy the operator console, public onboarding API, issuer services, BDRS,
 and issuer DID gateway. PostgreSQL and Vault must be provisioned separately.
-See the [shared Helm prerequisites](../README.md#before-installation) for the 0.6.0 fresh install.
+See the [shared Helm prerequisites](../README.md#before-installation) for storage requirements.
 
 ## Configure
 

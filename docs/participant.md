@@ -16,7 +16,7 @@ A migration job prepares the portal's PostgreSQL schema before startup.
 ## Connector security update
 
 Use a [fresh installation](security.md#replace-an-affected-deployment)
-for 0.6.0. **Do not attach an EDC 0.13.0 database to 0.12.3.**
+when replacing a release through 0.5.4. **Do not attach an EDC 0.13.0 database to 0.12.3.**
 
 ### Connector images
 

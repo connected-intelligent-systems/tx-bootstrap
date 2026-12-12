@@ -23,6 +23,8 @@ RUN tar -xzf /tmp/policy.tar.gz --strip-components=1 \
 FROM upstream
 USER root
 RUN apk upgrade --no-cache
+COPY LICENSE NOTICE.md THIRD_PARTY_NOTICES.md /usr/share/doc/tx-bootstrap/
+COPY licenses/ /usr/share/doc/tx-bootstrap/licenses/
 USER docker
 COPY --from=compiler /build/classes/ /app/policy/
 ENTRYPOINT ["java", "-javaagent:/app/opentelemetry-javaagent.jar", "-Dotel.javaagent.configuration-file=/app/opentelemetry.properties", "-Dedc.fs.config=/app/configuration.properties", "-Djava.security.egd=file:/dev/urandom", "-cp", "/app/policy:/app/edc-runtime.jar", "org.eclipse.edc.boot.system.runtime.BaseRuntime"]

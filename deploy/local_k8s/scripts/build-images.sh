@@ -19,7 +19,7 @@ docker build \
 docker build \
     --tag tx-bootstrap-participant-init:local \
     --file "$ROOT/apps/participant-init/Dockerfile" \
-    "$ROOT/apps/participant-init"
+    "$ROOT"
 
 docker build \
     --tag tx-bootstrap-participant-portal-backend:local \
@@ -29,9 +29,9 @@ docker build \
 docker build \
     --tag tx-bootstrap-federated-catalog:local \
     --file "$ROOT/apps/federated-catalog/Dockerfile" \
-    "$ROOT/apps/federated-catalog"
+    "$ROOT"
 
-docker build --tag tx-bootstrap-edc-controlplane:local "$ROOT/apps/edc-controlplane"
-docker build --target base --tag tx-bootstrap-edc-dataplane-base:local "$ROOT/apps/edc-dataplane"
+docker build --tag tx-bootstrap-edc-controlplane:local --file "$ROOT/apps/edc-controlplane/Dockerfile" "$ROOT"
+docker build --target base --tag tx-bootstrap-edc-dataplane-base:local --file "$ROOT/apps/edc-dataplane/Dockerfile" "$ROOT"
 
 echo "Local Kubernetes application images are built."

@@ -4,8 +4,9 @@ Run a Tractus-X-style dataspace for development and research. The local
 demo includes an operator, a provider and a consumer. The reusable Compose
 applications and Helm charts use your own PostgreSQL and Vault services.
 
-> **Install 0.6.0 with empty storage.** Releases through 0.5.4 are deprecated
-> because of [CVE-2026-126086](https://github.com/advisories/GHSA-c428-7pwp-hf5x).
+> **Upgrading from 0.6.0?** Keep your existing storage for [0.6.1](docs/releases/0.6.1.md).
+> Releases through 0.5.4 require a fresh installation because of
+> [CVE-2026-126086](https://github.com/advisories/GHSA-c428-7pwp-hf5x).
 > [Back up and retire an older installation](docs/security.md#replace-an-affected-deployment).
 
 ## Quick start
@@ -43,4 +44,6 @@ tracks `main`. The guides below match this checkout.
 ## License
 
 Copyright (c) 2026 Deutsches Forschungszentrum für Künstliche Intelligenz
-(DFKI). Licensed under the [MIT License](LICENSE).
+(DFKI). The [MIT License](LICENSE) covers original tx-bootstrap work.
+See [NOTICE](NOTICE.md) and [third-party notices](THIRD_PARTY_NOTICES.md)
+for upstream material and the supplemental credits for 0.6.0.

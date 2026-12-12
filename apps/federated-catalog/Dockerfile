@@ -4,11 +4,11 @@ RUN apk upgrade --no-cache
 
 FROM python-base AS builder
 WORKDIR /app
-COPY pyproject.toml uv.lock ./
+COPY apps/federated-catalog/pyproject.toml apps/federated-catalog/uv.lock ./
 RUN --mount=type=cache,target=/root/.cache/pip \
     pip install --no-cache-dir uv==0.8.6 \
     && uv sync --frozen --no-dev --no-install-project
-COPY src ./src
+COPY apps/federated-catalog/src ./src
 RUN uv sync --frozen --no-dev
 
 FROM python-base AS runtime
@@ -25,6 +25,8 @@ ENV PATH=/app/.venv/bin:$PATH \
 COPY --from=builder --chown=app:app /app/.venv /app/.venv
 COPY --from=builder --chown=app:app /app/src /app/src
 RUN mkdir -p /data && chown app:app /data
+COPY LICENSE NOTICE.md THIRD_PARTY_NOTICES.md /usr/share/doc/tx-bootstrap/
+COPY licenses/ /usr/share/doc/tx-bootstrap/licenses/
 USER app
 EXPOSE 8000
 CMD ["uvicorn", "federated_catalog.app:app", "--app-dir", "src", "--host", "0.0.0.0", "--port", "8000", "--no-access-log"]

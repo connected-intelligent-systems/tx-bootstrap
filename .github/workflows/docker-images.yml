@@ -22,29 +22,21 @@ jobs:
       matrix:
         include:
           - image: operator-console
-            context: .
             dockerfile: apps/operator-console/Dockerfile
           - image: operator-onboarding-service
-            context: .
             dockerfile: apps/operator-onboarding-service/Dockerfile
           - image: participant-init
-            context: apps/participant-init
             dockerfile: apps/participant-init/Dockerfile
           - image: participant-portal-backend
-            context: .
             dockerfile: apps/participant-portal/Dockerfile
           - image: federated-catalog
-            context: apps/federated-catalog
             dockerfile: apps/federated-catalog/Dockerfile
           - image: edc-controlplane
-            context: apps/edc-controlplane
             dockerfile: apps/edc-controlplane/Dockerfile
           - image: edc-dataplane-base
-            context: apps/edc-dataplane
             dockerfile: apps/edc-dataplane/Dockerfile
             target: base
           - image: edc-dataplane
-            context: apps/edc-dataplane
             dockerfile: apps/edc-dataplane/Dockerfile
             target: s3
 
@@ -75,6 +67,8 @@ jobs:
         id: metadata
         uses: docker/metadata-action@v5
         with:
+          labels: |
+            org.opencontainers.image.licenses=${{ startsWith(matrix.image, 'edc-') && 'Apache-2.0 AND MIT' || 'MIT' }}
           images: ghcr.io/${{ github.repository_owner }}/tx-bootstrap-${{ matrix.image }}
           tags: |
             type=ref,event=branch
@@ -88,7 +82,7 @@ jobs:
       - name: Build image for security scan
         uses: docker/build-push-action@v6
         with:
-          context: ${{ matrix.context }}
+          context: .
           file: ${{ matrix.dockerfile }}
           target: ${{ matrix.target }}
           load: true
@@ -107,11 +101,15 @@ jobs:
           vuln-type: os,library
           severity: HIGH,CRITICAL
 
+      - name: Check packaged notices
+        run: node scripts/check-licenses.mjs image ${{ matrix.image }} tx-bootstrap-${{ matrix.image }}:scan
+
       - name: Publish image
+        id: published
         if: github.event_name != 'pull_request'
         uses: docker/build-push-action@v6
         with:
-          context: ${{ matrix.context }}
+          context: .
           file: ${{ matrix.dockerfile }}
           target: ${{ matrix.target }}
           push: true
@@ -121,6 +119,14 @@ jobs:
           cache-to: type=gha,mode=max,scope=${{ matrix.image }}
           provenance: mode=max
           sbom: true
+
+      - name: Verify published image by digest
+        if: github.event_name != 'pull_request'
+        env:
+          IMAGE: ghcr.io/${{ github.repository_owner }}/tx-bootstrap-${{ matrix.image }}@${{ steps.published.outputs.digest }}
+        run: |
+          docker pull "$IMAGE"
+          node scripts/check-licenses.mjs image ${{ matrix.image }} "$IMAGE"
 
   publish-compose:
     name: Publish Compose artifacts

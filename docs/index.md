@@ -4,8 +4,8 @@ Build a Tractus-X-style dataspace with operator services, participant
 connectors, and web portals. tx-bootstrap provides a complete local demo and
 reusable deployment packages for development and research.
 
-> **0.6.0 requires a fresh installation.** All earlier releases are
-> [deprecated for security reasons](security.md#connector-versions).
+> You can keep existing 0.6.0 storage for [0.6.1](releases/0.6.1.md).
+> [Releases through 0.5.4](security.md#connector-versions) require a fresh installation.
 
 ## Start here
 
@@ -45,4 +45,4 @@ and Helm charts connect to PostgreSQL and Vault supplied by your platform.
 See [Versioning and releases](versioning.md) for release notes and artifact
 versions. Source code is available on
 [GitHub](https://github.com/connected-intelligent-systems/tx-bootstrap) under
-the [MIT License](../LICENSE).
+the [MIT License](../LICENSE) with [third-party notices](../THIRD_PARTY_NOTICES.md).

@@ -11,19 +11,20 @@ reproduce a deployment. The following examples show the naming convention.
 
 | Build       | Version format           | Use                             |
 | ----------- | ------------------------ | ------------------------------- |
-| Release     | `0.6.0`                  | Versioned release artifacts     |
-| Development | `0.6.0-dev.sha.<commit>` | A specific build from `main`    |
+| Release     | `0.6.1`                  | Versioned release artifacts     |
+| Development | `0.6.1-dev.sha.<commit>` | A specific build from `main`    |
 | Local       | `local`                  | Images built from your checkout |
 
 Releases through 0.5.4 are [deprecated](security.md#connector-versions).
-Use [empty storage for 0.6.0](security.md#replace-an-affected-deployment).
+[Replace those deployments](security.md#replace-an-affected-deployment) using
+empty storage. Existing 0.6.0 deployments can retain their storage for 0.6.1.
 
 ## Prepare a release
 
-To prepare a patch after `0.6.0`, run these commands from the repository root.
+To prepare a patch after `0.6.1`, run these commands from the repository root.
 
 ```sh
-npm run version:set -- 0.6.1
+npm run version:set -- 0.6.2
 npm run version:check
 ```
 
@@ -48,6 +49,7 @@ also publish immutable development builds. See the
 
 ## Release notes
 
+- [0.6.1](releases/0.6.1.md) — Distribution licenses and third-party notices
 - [0.6.0](releases/0.6.0.md) — Fresh installation required, connector security fix and updated services
 
 ### Deprecated releases

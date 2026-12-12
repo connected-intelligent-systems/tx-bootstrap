@@ -15,6 +15,13 @@ registry="$1"
 tag="$2"
 shift 2
 
+# Compose publishes the YAML, without adjacent files. Keep the notice in
+# the base file across repeated tag rewrites and optional overrides.
+if ! grep -q '^x-tx-bootstrap-license:' "$1"; then
+    printf '\nx-tx-bootstrap-license: |\n' >> "$1"
+    sed 's/^/  /' "$(dirname "${BASH_SOURCE[0]}")/../LICENSE" >> "$1"
+fi
+
 images=(
     OPERATOR_CONSOLE_IMAGE=tx-bootstrap-operator-console
     OPERATOR_ONBOARDING_SERVICE_IMAGE=tx-bootstrap-operator-onboarding-service

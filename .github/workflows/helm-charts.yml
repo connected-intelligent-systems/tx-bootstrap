@@ -5,6 +5,7 @@ on:
   pull_request:
     paths:
       - "deploy/helm/**"
+      - "LICENSE"
       - ".github/workflows/helm-charts.yml"
   workflow_dispatch:
 
@@ -212,6 +213,7 @@ jobs:
           mkdir -p "/tmp/charts/${{ matrix.chart }}"
           helm package "deploy/helm/${{ matrix.chart }}" \
             --destination "/tmp/charts/${{ matrix.chart }}"
+          tar -xOf /tmp/charts/${{ matrix.chart }}/*.tgz "tx-bootstrap-${{ matrix.chart }}/LICENSE" | cmp LICENSE -
 
       - name: Upload packaged chart
         uses: actions/upload-artifact@v4
@@ -343,3 +345,7 @@ jobs:
         run: |
           helm show chart "${{ steps.chart.outputs.reference }}" \
             --version "${{ steps.chart.outputs.version }}"
+          helm pull "${{ steps.chart.outputs.reference }}" \
+            --version "${{ steps.chart.outputs.version }}" --destination "$RUNNER_TEMP"
+          tar -xOf "$RUNNER_TEMP/${{ steps.chart.outputs.name }}-${{ steps.chart.outputs.version }}.tgz" \
+            "${{ steps.chart.outputs.name }}/LICENSE" | cmp LICENSE -

@@ -8,8 +8,8 @@ extension for S3 HTTP-pull using the existing authorization and token refresh.
 Build from the repository root:
 
 ```sh
-docker build --target base -t tx-bootstrap-edc-dataplane-base:local apps/edc-dataplane
-docker build -t tx-bootstrap-edc-dataplane:local apps/edc-dataplane
+docker build --target base -t tx-bootstrap-edc-dataplane-base:local -f apps/edc-dataplane/Dockerfile .
+docker build -t tx-bootstrap-edc-dataplane:local -f apps/edc-dataplane/Dockerfile .
 ```
 
 The S3 build runs compatibility checks against the packaged runtime. CI

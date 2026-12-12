@@ -24,6 +24,9 @@ jobs:
       - name: Match tag to stack version
         run: npm run version:check -- --tag "$GITHUB_REF_NAME"
 
+      - name: Validate distribution notices
+        run: node scripts/check-licenses.mjs source
+
   images:
     name: Publish images and Compose artifacts
     needs: preflight

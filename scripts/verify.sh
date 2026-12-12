@@ -12,6 +12,8 @@ for command in npm uv docker helm git; do
 done
 
 npm run version:check
+node scripts/check-licenses.mjs source
+node scripts/check-licenses.mjs server
 
 # The 0.13.0 line is unpatched for CVE-2026-126086. Both runtime pins must
 # match the distribution version covered by the participant API tests.
@@ -26,6 +28,7 @@ done
 
 npm run lint
 npm run build
+node scripts/check-licenses.mjs web
 npm test
 
 uv run --locked --project apps/federated-catalog \

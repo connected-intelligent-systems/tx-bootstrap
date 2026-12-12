@@ -67,7 +67,10 @@ htpasswd value so its dollar signs remain literal.
 
 ## Replace an older installation
 
-0.6.0 uses the project prefix `tx-bootstrap-v06` and shared network
+For a 0.6.0 to 0.6.1 update, keep your project name, configuration and volumes.
+The replacement procedure below applies to releases through 0.5.4.
+
+The 0.6 series uses the project prefix `tx-bootstrap-v06` and shared network
 `tx-bootstrap-v06-public`. The ports are unchanged. Keep old volumes
 offline.
 

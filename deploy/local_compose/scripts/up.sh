@@ -44,7 +44,7 @@ build_local_images() {
     fi
 
     if [ "$PARTICIPANT_INIT_IMAGE" = "tx-bootstrap-participant-init:local" ] && [ -d "$PARTICIPANT_INIT_DIR" ]; then
-        docker build -t "$PARTICIPANT_INIT_IMAGE" -f "$PARTICIPANT_INIT_DIR/Dockerfile" "$PARTICIPANT_INIT_DIR"
+        docker build -t "$PARTICIPANT_INIT_IMAGE" -f "$PARTICIPANT_INIT_DIR/Dockerfile" "$ROOT"
     fi
 
     if [ "$PARTICIPANT_PORTAL_BACKEND_IMAGE" = "tx-bootstrap-participant-portal-backend:local" ] && [ -d "$PARTICIPANT_PORTAL_DIR" ]; then
@@ -52,17 +52,17 @@ build_local_images() {
     fi
 
     if [ "$FEDERATED_CATALOG_IMAGE" = "tx-bootstrap-federated-catalog:local" ] && [ -d "$FEDERATED_CATALOG_DIR" ]; then
-        docker build -t "$FEDERATED_CATALOG_IMAGE" -f "$FEDERATED_CATALOG_DIR/Dockerfile" "$FEDERATED_CATALOG_DIR"
+        docker build -t "$FEDERATED_CATALOG_IMAGE" -f "$FEDERATED_CATALOG_DIR/Dockerfile" "$ROOT"
     fi
 
     if [ "$EDC_CONTROLPLANE_IMAGE" = "tx-bootstrap-edc-controlplane:local" ]; then
-        docker build -t "$EDC_CONTROLPLANE_IMAGE" "$EDC_CONTROLPLANE_DIR"
+        docker build -t "$EDC_CONTROLPLANE_IMAGE" -f "$EDC_CONTROLPLANE_DIR/Dockerfile" "$ROOT"
     fi
 
     if [ "$EDC_DATAPLANE_IMAGE" = "tx-bootstrap-edc-dataplane-base:local" ]; then
-        docker build --target base -t "$EDC_DATAPLANE_IMAGE" "$EDC_DATAPLANE_DIR"
+        docker build --target base -t "$EDC_DATAPLANE_IMAGE" -f "$EDC_DATAPLANE_DIR/Dockerfile" "$ROOT"
     elif [ "$EDC_DATAPLANE_IMAGE" = "tx-bootstrap-edc-dataplane:local" ]; then
-        docker build -t "$EDC_DATAPLANE_IMAGE" "$EDC_DATAPLANE_DIR"
+        docker build -t "$EDC_DATAPLANE_IMAGE" -f "$EDC_DATAPLANE_DIR/Dockerfile" "$ROOT"
     fi
 }
 
