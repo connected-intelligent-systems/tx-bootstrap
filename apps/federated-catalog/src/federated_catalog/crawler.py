@@ -258,7 +258,7 @@ class CatalogCrawler:
         discovery; DSP 0.8 at the published address when discovery fails."""
         try:
             response = await self.client.post(
-                f"{self.settings.edc_management_url}/v3/connectordiscovery/dspversionparams",
+                f"{self.settings.edc_management_url}/v4alpha/connectordiscovery/dspversionparams",
                 headers={"X-Api-Key": self.settings.edc_api_key, "Content-Type": "application/json"},
                 json={
                     "@context": {"@vocab": "https://w3id.org/edc/v0.0.1/ns/"},

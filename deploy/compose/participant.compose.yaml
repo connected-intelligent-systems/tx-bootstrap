@@ -162,7 +162,7 @@ services:
 
   controlplane:
     <<: *java-runtime
-    image: tractusx/edc-controlplane-postgresql-hashicorp-vault:${TRACTUSX_EDC_TAG:-0.13.0}
+    image: ${EDC_CONTROLPLANE_IMAGE:?EDC_CONTROLPLANE_IMAGE must be set to a versioned tag or digest}
     configs:
       - source: edc-logging
         target: /app/logging.properties
@@ -180,24 +180,26 @@ services:
       EDC_IAM_STS_OAUTH_TOKEN_URL: "http://identityhub:8087/api/sts/token"
       EDC_IAM_STS_OAUTH_CLIENT_ID: "did:web:${PARTICIPANT_DID_HOST:?PARTICIPANT_DID_HOST must be set}:${PARTICIPANT_BPN:?PARTICIPANT_BPN must be set}"
       EDC_IAM_STS_OAUTH_CLIENT_SECRET_ALIAS: "sts-oauth-client-secret"
-      TX_EDC_IAM_DCP_CREDENTIALSERVICE_URL: "http://identityhub:8083/api/credentials/v1/participants/${PARTICIPANT_BPN:?PARTICIPANT_BPN must be set}"
-      TX_EDC_IAM_DCP_DEFAULT_SCOPES_MEMBERSHIP_ALIAS: "org.eclipse.tractusx.vc.type"
-      TX_EDC_IAM_DCP_DEFAULT_SCOPES_MEMBERSHIP_TYPE: "MembershipCredential"
-      TX_EDC_IAM_DCP_DEFAULT_SCOPES_MEMBERSHIP_OPERATION: "read"
-      TX_EDC_IAM_DCP_DEFAULT_SCOPES_DATAEXCHANGE_ALIAS: "org.eclipse.tractusx.vc.type"
-      TX_EDC_IAM_DCP_DEFAULT_SCOPES_DATAEXCHANGE_TYPE: "DataExchangeGovernanceCredential"
-      TX_EDC_IAM_DCP_DEFAULT_SCOPES_DATAEXCHANGE_OPERATION: "read"
+      TX_EDC_IAM_IATP_CREDENTIALSERVICE_URL: "http://identityhub:8083/api/credentials/v1/participants/${PARTICIPANT_BPN:?PARTICIPANT_BPN must be set}"
+      TX_EDC_IAM_IATP_DEFAULT_SCOPES_MEMBERSHIP_ALIAS: "org.eclipse.tractusx.vc.type"
+      TX_EDC_IAM_IATP_DEFAULT_SCOPES_MEMBERSHIP_TYPE: "MembershipCredential"
+      TX_EDC_IAM_IATP_DEFAULT_SCOPES_MEMBERSHIP_OPERATION: "read"
+      TX_EDC_IAM_IATP_DEFAULT_SCOPES_DATAEXCHANGE_ALIAS: "org.eclipse.tractusx.vc.type"
+      TX_EDC_IAM_IATP_DEFAULT_SCOPES_DATAEXCHANGE_TYPE: "DataExchangeGovernanceCredential"
+      TX_EDC_IAM_IATP_DEFAULT_SCOPES_DATAEXCHANGE_OPERATION: "read"
       EDC_DSP_CALLBACK_ADDRESS: "${PUBLIC_DSP_CALLBACK_ADDRESS:-https://${PARTICIPANT_PUBLIC_HOST:?PARTICIPANT_PUBLIC_HOST must be set}/api/v1/dsp}"
-      TX_EDC_IAM_DCP_BDRS_SERVER_URL: "${BDRS_SERVER_URL:?BDRS_SERVER_URL must be set}"
-      TX_EDC_IAM_DCP_BDRS_CACHE_VALIDITY: "600"
+      TX_EDC_IAM_IATP_BDRS_SERVER_URL: "${BDRS_SERVER_URL:?BDRS_SERVER_URL must be set}"
+      TX_EDC_IAM_IATP_BDRS_CACHE_VALIDITY: "600"
       TX_EDC_DID_SERVICE_SELF_REGISTRATION_ENABLED: "false"
-      "EDC_IAM_TRUSTEDISSUER_0-ISSUER_ID": "did:web:${ISSUER_DID_HOST:?ISSUER_DID_HOST must be set}:${BPN_ISSUER:?BPN_ISSUER must be set}"
-      "EDC_IAM_TRUSTEDISSUER_0-ISSUER_SUPPORTEDTYPES": '["MembershipCredential","FrameworkCredential","BpnCredential","DataExchangeGovernanceCredential","DismantlerCredential"]'
+      "EDC_IAM_TRUSTED-ISSUER_0-ISSUER_ID": "did:web:${ISSUER_DID_HOST:?ISSUER_DID_HOST must be set}:${BPN_ISSUER:?BPN_ISSUER must be set}"
+      "EDC_IAM_TRUSTED-ISSUER_0-ISSUER_SUPPORTEDTYPES": '["MembershipCredential","FrameworkCredential","BpnCredential","DataExchangeGovernanceCredential","DismantlerCredential"]'
       WEB_HTTP_PORT: "8080"
       WEB_HTTP_PATH: "/api"
       WEB_HTTP_MANAGEMENT_PORT: "8081"
       WEB_HTTP_MANAGEMENT_PATH: "/management"
       WEB_HTTP_MANAGEMENT_AUTH_KEY: "${EDC_API_KEY:?EDC_API_KEY must be set}"
+      WEB_HTTP_CATALOG_PORT: "8082"
+      WEB_HTTP_CATALOG_PATH: "/catalog"
       WEB_HTTP_CONTROL_PORT: "8083"
       WEB_HTTP_CONTROL_PATH: "/control"
       WEB_HTTP_PROTOCOL_PORT: "8084"
@@ -234,14 +236,14 @@ services:
 
   dataplane:
     <<: *java-runtime
-    image: ${EDC_DATAPLANE_IMAGE:-tractusx/edc-dataplane-hashicorp-vault:${TRACTUSX_EDC_TAG:-0.13.0}}
+    image: ${EDC_DATAPLANE_IMAGE:?EDC_DATAPLANE_IMAGE must be set to a versioned tag or digest}
     configs:
       - source: opentelemetry
         target: /app/opentelemetry.properties
     environment:
       <<: *java-env
       EDC_HOSTNAME: "dataplane"
-      EDC_PARTICIPANT_ID: "did:web:${PARTICIPANT_DID_HOST:?PARTICIPANT_DID_HOST must be set}:${PARTICIPANT_BPN:?PARTICIPANT_BPN must be set}"
+      EDC_PARTICIPANT_ID: "${PARTICIPANT_BPN:?PARTICIPANT_BPN must be set}"
       EDC_PARTICIPANT_CONTEXT_ID: "${PARTICIPANT_CONTEXT_ID:?PARTICIPANT_CONTEXT_ID must be set}"
       EDC_IAM_ISSUER_ID: "did:web:${PARTICIPANT_DID_HOST:?PARTICIPANT_DID_HOST must be set}:${PARTICIPANT_BPN:?PARTICIPANT_BPN must be set}"
       EDC_IAM_DID_WEB_USE_HTTPS: "${USE_HTTPS_DID_WEB:-true}"
@@ -272,11 +274,13 @@ services:
       EDC_VAULT_HASHICORP_URL: "${VAULT_URL:?VAULT_URL must be set}"
       EDC_VAULT_HASHICORP_TOKEN: "${VAULT_TOKEN:?VAULT_TOKEN must be set}"
       EDC_VAULT_HASHICORP_API_SECRET_PATH: "/v1/secret"
+    # Generic readiness can pass while the selector's availability check
+    # returns 404. The selector then refuses new transfers.
     healthcheck:
       test:
         [
           "CMD-SHELL",
-          "wget -q --spider http://localhost:8080/api/check/readiness || exit 1",
+          "wget -q --spider http://localhost:8080/api/check/readiness && wget -O /dev/null http://localhost:8083/api/dataplane/control/v1/dataflows/check || exit 1",
         ]
       interval: 10s
       timeout: 5s

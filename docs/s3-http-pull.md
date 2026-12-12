@@ -6,7 +6,7 @@ provider; the consumer receives data through the negotiated transfer.
 
 ## Select the image
 
-The default stack uses the stock data plane. To build and select the optional
+The default stack uses `tx-bootstrap-edc-dataplane-base`. To select the optional
 image in the local Compose demo:
 
 ```sh
@@ -30,9 +30,8 @@ dataPlane:
     pullPolicy: IfNotPresent
 ```
 
-The optional image pins its runtime to `0.13.0`; changing `TRACTUSX_EDC_TAG`
-does not change that base. See the [image README](../apps/edc-dataplane/README.md)
-for manual builds.
+Both images pin Tractus-X EDC `0.12.3`. See the
+[image README](../apps/edc-dataplane/README.md) for manual builds.
 
 ## Configure the provider
 

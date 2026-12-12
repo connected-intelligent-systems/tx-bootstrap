@@ -224,7 +224,7 @@
     },
     "controlPlane": {
       "allOf": [
-        { "$ref": "#/definitions/component" },
+        { "$ref": "#/definitions/firstPartyComponent" },
         {
           "type": "object",
           "required": [
@@ -243,7 +243,7 @@
         }
       ]
     },
-    "dataPlane": { "$ref": "#/definitions/component" },
+    "dataPlane": { "$ref": "#/definitions/firstPartyComponent" },
     "federatedCatalog": {
       "allOf": [
         { "$ref": "#/definitions/firstPartyHttpComponent" },
@@ -603,7 +603,7 @@
         "port": { "type": "integer", "minimum": 1, "maximum": 65535 }
       }
     },
-    "component": {
+    "componentShape": {
       "type": "object",
       "required": [
         "replicaCount",
@@ -615,10 +615,23 @@
       "properties": {
         "replicaCount": { "type": "integer", "minimum": 1 },
         "securityContext": { "$ref": "#/definitions/runtimeIdentity" },
-        "image": { "$ref": "#/definitions/image" },
         "service": { "$ref": "#/definitions/service" },
         "resources": { "$ref": "#/definitions/resources" }
       }
+    },
+    "component": {
+      "allOf": [
+        { "$ref": "#/definitions/componentShape" },
+        { "properties": { "image": { "$ref": "#/definitions/image" } } }
+      ]
+    },
+    "firstPartyComponent": {
+      "allOf": [
+        { "$ref": "#/definitions/componentShape" },
+        {
+          "properties": { "image": { "$ref": "#/definitions/firstPartyImage" } }
+        }
+      ]
     },
     "runtimeIdentity": {
       "type": "object",
@@ -645,26 +658,10 @@
       ]
     },
     "firstPartyHttpComponent": {
-      "type": "object",
-      "required": [
-        "replicaCount",
-        "securityContext",
-        "image",
-        "service",
-        "resources"
-      ],
-      "properties": {
-        "replicaCount": { "type": "integer", "minimum": 1 },
-        "securityContext": { "$ref": "#/definitions/runtimeIdentity" },
-        "image": { "$ref": "#/definitions/firstPartyImage" },
-        "service": {
-          "allOf": [
-            { "$ref": "#/definitions/service" },
-            { "type": "object", "required": ["port"] }
-          ]
-        },
-        "resources": { "$ref": "#/definitions/resources" }
-      }
+      "allOf": [
+        { "$ref": "#/definitions/firstPartyComponent" },
+        { "properties": { "service": { "required": ["port"] } } }
+      ]
     },
     "job": {
       "type": "object",

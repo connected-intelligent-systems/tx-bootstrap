@@ -38,6 +38,18 @@ participantInit:
     tag: local
     pullPolicy: Never
 
+controlPlane:
+  image:
+    repository: tx-bootstrap-edc-controlplane
+    tag: local
+    pullPolicy: Never
+
+dataPlane:
+  image:
+    repository: tx-bootstrap-edc-dataplane-base
+    tag: local
+    pullPolicy: Never
+
 federatedCatalog:
   image:
     repository: tx-bootstrap-federated-catalog

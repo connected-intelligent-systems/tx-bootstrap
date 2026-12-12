@@ -202,6 +202,25 @@ describe('portal gateway runtime', () => {
     ).toBe('http://controlplane:8081/management/v3/assets/request?limit=10')
   })
 
+  it('keeps DSP discovery on the public v3 path while calling the 0.12.3 endpoint', async () => {
+    const urls: string[] = []
+    const upstream = await startUpstream(async (req) => {
+      urls.push(req.url ?? '')
+    })
+    config.edc.managementApiUrl = upstream.url + '/management/'
+    try {
+      const response = await appRequest('/api/management/v3/connectordiscovery/dspversionparams?test=1', {
+        method: 'POST',
+        headers: { 'content-type': 'application/json' },
+        body: '{}',
+      })
+      expect(response.status).toBe(201)
+      expect(urls).toEqual(['/management/v4alpha/connectordiscovery/dspversionparams?test=1'])
+    } finally {
+      await closeServer(upstream.server)
+    }
+  })
+
   it('proxies EDC API requests with body, query, and API key', async () => {
     const captured: CapturedRequest[] = []
     const upstream = await startUpstream(async (req, body) => {

@@ -36,9 +36,8 @@ export async function resolveHttpEndpointDataReference(
       { upstreamName: 'EDC' },
     )
   let response = await request()
-  // A refresh whose response was lost (provider unreachable or slow) can be
-  // repeated: since Tractus-X EDC 0.13 the provider accepts the superseded
-  // refresh token until the consumer has used the new one.
+  // Tractus-X EDC 0.12.2 and later accept the previous refresh token until
+  // the consumer uses the new one, so a lost response can be retried.
   if (forceRefresh && response.status >= 500) {
     await response.body?.cancel()
     response = await request()

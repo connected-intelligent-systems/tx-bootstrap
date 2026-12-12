@@ -138,8 +138,8 @@ controlPlane:
     runAsUser: 10100
     runAsGroup: 101
   image:
-    repository: tractusx/edc-controlplane-postgresql-hashicorp-vault
-    tag: 0.13.0
+    repository: ghcr.io/connected-intelligent-systems/tx-bootstrap-edc-controlplane
+    tag: ""
     digest: ""
     pullPolicy: IfNotPresent
   bdrsCacheValiditySeconds: 600
@@ -165,8 +165,8 @@ dataPlane:
     runAsUser: 10100
     runAsGroup: 101
   image:
-    repository: tractusx/edc-dataplane-hashicorp-vault
-    tag: 0.13.0
+    repository: ghcr.io/connected-intelligent-systems/tx-bootstrap-edc-dataplane-base
+    tag: ""
     digest: ""
     pullPolicy: IfNotPresent
   service:

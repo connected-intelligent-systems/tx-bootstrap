@@ -14,6 +14,99 @@ The initialization job prepares the wallet and connector keys automatically.
 The participant portal stores its onboarding state in PostgreSQL; database
 migrations run before the portal starts.
 
+## Connector security update
+
+[CVE-2026-126086](https://github.com/advisories/GHSA-c428-7pwp-hf5x) can let a
+participant pass credential checks without holding the required credentials.
+The [Tractus-X maintainers](https://www.eclipse.org/lists/tractusx-dev/msg00787.html)
+recommend [0.12.3](https://github.com/eclipse-tractusx/tractusx-edc/releases/tag/0.12.3).
+They do not plan a fix for 0.13.0. The connector defaults in tx-bootstrap
+through 0.5.4 are affected. Isolate affected participants from untrusted
+peers until replaced. Review agreements and transfers accepted during the
+exposure window before resuming data exchange.
+
+### Existing databases
+
+**Do not point 0.12.3 at a 0.13.0 connector database.** In an isolated
+rehearsal the control plane reported healthy, then the catalog task failed
+with `relation "edc_federated_catalog" does not exist`. The
+[0.13.0 migrations](https://github.com/eclipse-tractusx/tractusx-edc/tree/0.13.0/edc-extensions/migrations/connector-migration/src/main/resources/migrations/connector)
+drop that cache table and add columns for claims and data address aliases.
+Check the connector database as its owner.
+
+```sql
+SELECT version, description, success FROM flyway_schema_history
+ORDER BY installed_rank DESC LIMIT 5;
+SELECT to_regclass('edc_federated_catalog');
+```
+
+The 0.12.3 connector migrations end at `1.6.2`. Version 0.13.0 adds `1.7.0`,
+`1.8.0` and `1.9.0`. Do not delete migration history or reset persistent
+volumes. The tx-bootstrap federated catalog has separate storage.
+
+### Rehearse with a separate connector database
+
+1. Pause exchanges and take a consistent backup of PostgreSQL, Vault and
+   application state. Record the assets, policies, contract definitions and
+   outstanding work for each participant. Restore the backup in isolation
+   with no access to live peers or external callbacks.
+2. Keep the restored wallets, portal databases and Vault mounts. Provision
+   a new empty connector database per participant. Point **both** planes at
+   the same new database using `PARTICIPANT_EDC_JDBC_URL` in source Compose.
+   If a provisioner uses `PARTICIPANT_EDC_DB_NAME`, update that name too.
+3. Start the matching components below. Check for successful migration to
+   `1.6.2`, the presence of `edc_federated_catalog` and no catalog errors.
+   Republish the reviewed policies, assets and contract definitions from
+   their source. Compare their IDs and contents with the intended configuration.
+4. Negotiate new agreements and transfers. Confirm that the application
+   receives data using newly issued access tokens. Review unfinished orders
+   before resuming them to avoid duplicate work.
+
+This procedure keeps the old agreements, transfers and claims in the original
+database for reconciliation. They will **not** appear in the new connector.
+Archive the old database securely and keep it offline. If you need the
+history in the active connector, plan a separate data conversion before
+switching over.
+
+### Deploy matching participant components
+
+- Replace the participant deployment artifact, control plane, data plane,
+  portal and federated catalog together. Published Compose artifacts pin
+  digests. Changing a tag in an old environment file can leave the old images
+  in place. Check the rendered images and any Helm overrides.
+- When testing an unreleased checkout, build the participant images locally.
+  The published 0.5.4 artifacts predate this change.
+- Source Compose requires `EDC_CONTROLPLANE_IMAGE` and `EDC_DATAPLANE_IMAGE`.
+  Remove the obsolete `TRACTUSX_EDC_TAG`. Use the
+  [tx-bootstrap control plane](../apps/edc-controlplane/README.md) built on
+  0.12.3. It includes upstream usage deadline enforcement missing from stock
+  0.12.3. The local scripts build it automatically. Helm uses
+  `controlPlane.image` with the stack version.
+- Use `tx-bootstrap-edc-dataplane-base` for standard transfers or
+  `tx-bootstrap-edc-dataplane` for [S3 HTTP-pull](s3-http-pull.md).
+  Both use the same 0.12.3 runtime. Rebuild any custom data planes.
+  Helm uses `dataPlane.image` with the stack version.
+- Custom control-plane settings use `TX_EDC_IAM_IATP_*` and
+  `EDC_IAM_TRUSTED-ISSUER_*`. IdentityHub 0.4.1 still uses plain participant
+  BPNs in credential URLs. If multiple participants share a Docker network,
+  use a unique wallet hostname per participant in both
+  `TX_EDC_IAM_IATP_CREDENTIALSERVICE_URL` and `EDC_IAM_STS_OAUTH_TOKEN_URL`.
+  The data plane uses the BPN as its participant ID.
+- Keep the v3 discovery URL for participant API clients. The portal maps it
+  to the connector's `/v4alpha/connectordiscovery/dspversionparams` endpoint.
+  Keep the built-in catalog listener on port 8082 private.
+
+If you override data plane health checks, keep the selector's availability
+check. From the control plane network, a GET to
+`http://dataplane:8083/api/dataplane/control/v1/dataflows/check` in Compose
+should return HTTP 204. A data plane can answer the generic readiness check
+but return 404 on this route, causing transfers to fail with
+`No dataplane found`. Keep port 8083 private.
+
+Verify discovery, negotiation, an HTTP-pull transfer, token refresh and denial
+of an expired offer on the isolated stack before restoring traffic. Repeat
+the transfer after restarting the connectors.
+
 ## Onboarding
 
 1. Ask the operator to create an invitation and provide your assigned BPN.

@@ -7,8 +7,9 @@ import { parse } from 'yaml'
 const scriptDirectory = dirname(fileURLToPath(import.meta.url))
 const manifestPath = resolve(scriptDirectory, '../server/src/openapi/gateway-operations.json')
 const outputPath = resolve(scriptDirectory, '../server/src/openapi/participant-api.openapi.json')
-const upstreamUrl =
-  'https://eclipse-tractusx.github.io/tractusx-edc/openapi/control-plane-api/0.13.0/control-plane.yaml'
+const upstreamVersion = '0.12.3'
+const upstreamDocs = `https://eclipse-tractusx.github.io/tractusx-edc/openapi/control-plane-api/${upstreamVersion}/`
+const upstreamUrl = `${upstreamDocs}control-plane.yaml`
 
 const manifest = JSON.parse(await readFile(manifestPath, 'utf8'))
 const upstreamResponse = await fetch(upstreamUrl)
@@ -16,19 +17,20 @@ if (!upstreamResponse.ok) {
   throw new Error(`Could not download Tractus-X EDC OpenAPI: ${upstreamResponse.status} ${upstreamResponse.statusText}`)
 }
 const upstream = parse(await upstreamResponse.text())
-if (upstream.info?.version !== '0.13.0') {
-  throw new Error(`Expected Tractus-X EDC OpenAPI 0.13.0, received ${upstream.info?.version ?? 'unknown'}`)
+if (upstream.info?.version !== upstreamVersion) {
+  throw new Error(`Expected Tractus-X EDC OpenAPI ${upstreamVersion}, received ${upstream.info?.version ?? 'unknown'}`)
 }
 
 const paths = {}
 for (const operation of manifest.operations.filter(({ path }) => path.startsWith('/api/management/'))) {
-  const sourcePath = operation.path.slice('/api/management'.length)
+  const sourcePath = operation.upstreamPath ?? operation.path.slice('/api/management'.length)
   const sourceOperation = upstream.paths?.[sourcePath]?.[operation.method.toLowerCase()]
   if (!sourceOperation) {
     throw new Error(`Upstream OpenAPI does not define ${operation.method} ${sourcePath}`)
   }
 
   const documentedOperation = structuredClone(sourceOperation)
+  if (operation.operationId) documentedOperation.operationId = operation.operationId
   documentedOperation.security = [{ apiClientToken: [] }]
   documentedOperation['x-required-scope'] = operation.scope
   documentedOperation.responses = addGatewayResponses(documentedOperation.responses)
@@ -50,8 +52,8 @@ const document = {
     license: upstream.info.license,
   },
   externalDocs: {
-    description: 'Tractus-X EDC 0.13.0 control-plane API documentation',
-    url: 'https://eclipse-tractusx.github.io/tractusx-edc/openapi/control-plane-api/0.13.0/',
+    description: `Tractus-X EDC ${upstreamVersion} control-plane API documentation`,
+    url: upstreamDocs,
   },
   servers: [{ url: '/', description: 'This participant' }],
   tags: [
@@ -87,8 +89,8 @@ const document = {
   'x-api-client-scopes': scopes,
   'x-upstream': {
     distribution: 'Tractus-X EDC',
-    distributionVersion: '0.13.0',
-    eclipseEdcManagementApiVersion: '3.1.6',
+    distributionVersion: upstreamVersion,
+    eclipseEdcManagementApiVersion: '3.1.4',
     openApi: upstreamUrl,
   },
 }

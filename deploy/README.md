@@ -30,6 +30,13 @@ Use a published release version or an immutable development version. See
 pin their images to digests, so image settings such as
 `OPERATOR_CONSOLE_IMAGE` are optional; set them only to run other images.
 
+For participants, read the [connector security update](../docs/participant.md#connector-security-update)
+before reusing existing data. The source manifest takes `EDC_CONTROLPLANE_IMAGE`
+and `EDC_DATAPLANE_IMAGE` from your environment. Build the matching
+[control plane](../apps/edc-controlplane/README.md) and
+[data plane](../apps/edc-dataplane/README.md) or select published images
+from a build that contains this fix.
+
 Before starting a reusable application:
 
 1. [Provision databases and restricted roles](database/README.md).

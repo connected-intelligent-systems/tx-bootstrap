@@ -15,8 +15,7 @@ export interface TractusXConstraintDefinition {
   values?: string[]
 }
 
-// Mirrors the constraint functions of Tractus-X EDC 0.13 (cx-policy, Catena-X
-// policy context 2025-09): the connector rejects other operators and values.
+// The editor uses the Catena-X 2025-09 policy context and cx-policy constraints.
 const constraint = (
   id: string,
   label: string,
@@ -34,7 +33,7 @@ const constraint = (
   ...options,
 })
 
-// Usage purposes accepted by the Tractus-X EDC 0.13.0 policy schema
+// Keep the choices from the Tractus-X EDC 0.13.0 policy schema
 // (jsonschema/cx-policy/usage-purpose-constraint-schema.json).
 export const USAGE_PURPOSES = [
   'cx.bpdm.gate.download:1',
@@ -110,8 +109,7 @@ export const TRACTUSX_CONSTRAINTS: TractusXConstraintDefinition[] = [
   constraint('DataFrequency', 'Data Frequency', ['eq'], 'choice', {
     values: ['cx.dataFrequency.once:1', 'cx.dataFrequency.unlimited:1'],
   }),
-  // Enforced since 0.13: transfers start only before the end, and the policy
-  // monitor ends running transfers when it passes.
+  // The tx-bootstrap control plane backports deadline enforcement to 0.12.3.
   constraint('DataUsageEndDate', 'Data Usage End Date', ['eq'], 'date'),
   constraint('DataUsageEndDefinition', 'Data Usage End Definition', ['eq'], 'choice', {
     values: ['cx.dataUsageEnd.unlimited:1'],

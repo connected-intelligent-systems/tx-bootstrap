@@ -1,18 +1,19 @@
-# S3 HTTP-pull data-plane image
+# Participant data-plane images
 
-This optional image allows S3 sources to use authenticated HTTP-pull with the
-existing transfer authorization and token refresh. It rebuilds the pinned
-Tractus-X `0.13.0` runtime with the extension and dependency fixes.
+Both [Dockerfile](Dockerfile) targets use the official Tractus-X EDC
+`0.12.3` runtime JAR and update the underlying Alpine packages. The `base`
+target is the default participant data plane. The `s3` target adds an
+extension for S3 HTTP-pull using the existing authorization and token refresh.
 
 Build from the repository root:
 
 ```sh
+docker build --target base -t tx-bootstrap-edc-dataplane-base:local apps/edc-dataplane
 docker build -t tx-bootstrap-edc-dataplane:local apps/edc-dataplane
 ```
 
-The build runs compatibility checks against the packaged runtime. CI publishes
-the image with the stack's release and development versions. The runtime is
-pinned in [Dockerfile](Dockerfile), independently of `TRACTUSX_EDC_TAG`.
+The S3 build runs compatibility checks against the packaged runtime. CI
+publishes both images with the stack's release and development versions.
 
 See [S3 HTTP-pull](../../docs/s3-http-pull.md) for image selection, storage
 credentials, and the supported transfer mode.

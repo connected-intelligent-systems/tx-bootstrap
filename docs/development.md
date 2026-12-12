@@ -35,7 +35,8 @@ Application-specific notes:
 
 - [Operator console](../apps/operator-console/README.md)
 - [Federated catalog](../apps/federated-catalog/README.md)
-- [Optional S3 data-plane image](../apps/edc-dataplane/README.md)
+- [EDC control-plane image](../apps/edc-controlplane/README.md)
+- [Standard and S3 data-plane images](../apps/edc-dataplane/README.md)
 - [Participant API generation](../apps/participant-portal/server/src/openapi/README.md)
 
 ## Repository layout

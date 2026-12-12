@@ -8,6 +8,11 @@ and a complete local demo with one operator, one provider, and one consumer.
 Reusable Docker Compose applications and Helm charts support deployments with
 externally managed PostgreSQL and Vault.
 
+**Security update for existing installations.** Tractus-X EDC 0.13.0 and
+earlier releases through 0.12.2 are affected by CVE-2026-126086. Read the
+[participant migration notes](docs/participant.md#connector-security-update)
+before starting this checkout against existing data.
+
 ## Quick start
 
 Install Docker with Compose v2, then run from the repository root:

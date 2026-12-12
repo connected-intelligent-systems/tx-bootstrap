@@ -6,6 +6,12 @@ components keep their upstream versions.
 
 ## Choose a build
 
+**Security notice.** The connector defaults in tx-bootstrap through `0.5.4`
+are affected by [CVE-2026-126086](https://www.eclipse.org/lists/tractusx-dev/msg00787.html).
+For participants, use a build containing the
+[connector security update](participant.md#connector-security-update).
+The versions below illustrate the tag format.
+
 | Build       | Version format           | Use                              |
 | ----------- | ------------------------ | -------------------------------- |
 | Release     | `0.5.4`                  | A published, fixed stack version |

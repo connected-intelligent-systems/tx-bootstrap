@@ -20,8 +20,11 @@ Each participant needs a separate Vault KV mount or Vault instance so wallet
 and connector keys cannot overwrite another participant's credentials.
 See [Vault setup](../../README.md#vault-setup).
 
-The optional S3 data-plane image is selected through `dataPlane.image`;
-see [S3 HTTP-pull](../../../docs/s3-http-pull.md).
+Before replacing an existing connector, review the
+[security update](../../../docs/participant.md#connector-security-update).
+Keep `controlPlane.image` on the matching tx-bootstrap build for usage
+deadline enforcement. Select the optional [S3 data plane](../../../docs/s3-http-pull.md)
+through `dataPlane.image`.
 
 ## Required Secret
 

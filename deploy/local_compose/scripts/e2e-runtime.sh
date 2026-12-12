@@ -90,9 +90,8 @@ jq -n --arg dsp "$PROVIDER_DSP" --arg did "$PROVIDER_DID" '{
   counterPartyAddress: $dsp,
   counterPartyId: $did
 }' > "$TMPDIR/dsp_version_request.json"
-curl -s -X POST "$CONSUMER_MGMT/v3/connectordiscovery/dspversionparams" \
+curl -s "${PORTAL_ADMIN_AUTH[@]}" -X POST "$CONSUMER_PORTAL/api/management/v3/connectordiscovery/dspversionparams" \
     -H "Content-Type: application/json" \
-    -H "X-Api-Key: $EDC_API_KEY" \
     -d @"$TMPDIR/dsp_version_request.json" > "$TMPDIR/dsp_version.json"
 PROTOCOL="$(jq -r '.protocol // empty' "$TMPDIR/dsp_version.json")"
 PROVIDER_DSP_ADDRESS="$(jq -r '.counterPartyAddress // empty' "$TMPDIR/dsp_version.json")"

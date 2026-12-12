@@ -4,7 +4,7 @@ import type { FastifyReply, FastifyRequest } from 'fastify'
 import { config } from '../config/index.js'
 import { fetchUpstream } from '../lib/http-client.js'
 import { requireScope } from './auth-service.js'
-import { federatedCatalogScope, managementScope } from './gateway-policy.js'
+import { federatedCatalogScope, managementOperation } from './gateway-policy.js'
 
 const hopByHopHeaders = new Set([
   'connection',
@@ -35,6 +35,7 @@ interface ProxyRequestInit extends RequestInit {
 
 interface ProxyOptions {
   sourcePathPrefix: string
+  upstreamPath?: string
   upstreamBaseUrl: string
   upstreamName: string
   extraHeaders?: Record<string, string>
@@ -42,15 +43,16 @@ interface ProxyOptions {
 }
 
 export async function proxyToManagementApi(request: FastifyRequest, reply: FastifyReply): Promise<FastifyReply> {
-  const scope = managementScope(request.method, request.url)
-  if (!scope) throw Object.assign(new Error('EDC operation is not exposed by the participant API'), { status: 404 })
-  await requireScope(request, scope)
+  const operation = managementOperation(request.method, request.url)
+  if (!operation) throw Object.assign(new Error('EDC operation is not exposed by the participant API'), { status: 404 })
+  await requireScope(request, operation.scope)
   return proxyToUpstream(request, reply, {
     sourcePathPrefix: '/api/management',
+    upstreamPath: operation.upstreamPath,
     upstreamBaseUrl: config.edc.managementApiUrl,
     upstreamName: 'EDC',
     extraHeaders: { 'x-api-key': config.edc.apiKey },
-    noStore: scope === 'edr:data-address:read',
+    noStore: operation.scope === 'edr:data-address:read',
   })
 }
 
@@ -71,7 +73,12 @@ export async function proxyToUpstream(
   reply: FastifyReply,
   options: ProxyOptions,
 ): Promise<FastifyReply> {
-  const target = buildProxyTargetUrl(request.url, options.sourcePathPrefix, options.upstreamBaseUrl)
+  const target = buildProxyTargetUrl(
+    request.url,
+    options.sourcePathPrefix,
+    options.upstreamBaseUrl,
+    options.upstreamPath,
+  )
   const headers = copyRequestHeaders(request, options.extraHeaders)
   const hasBody = !['GET', 'HEAD'].includes(request.method ?? 'GET')
   const requestInit: ProxyRequestInit = {
@@ -93,10 +100,15 @@ export async function proxyToUpstream(
   return reply.send(Readable.fromWeb(upstream.body as ReadableStream))
 }
 
-export function buildProxyTargetUrl(originalUrl: string, sourcePathPrefix: string, upstreamBaseUrl: string): URL {
+export function buildProxyTargetUrl(
+  originalUrl: string,
+  sourcePathPrefix: string,
+  upstreamBaseUrl: string,
+  upstreamPath?: string,
+): URL {
   const requestUrl = new URL(originalUrl, 'http://localhost')
   const prefix = sourcePathPrefix.replace(/\/+$/, '')
-  const pathSuffix = requestUrl.pathname === prefix ? '' : requestUrl.pathname.slice(prefix.length).replace(/^\/+/, '')
+  const pathSuffix = (upstreamPath ?? requestUrl.pathname.slice(prefix.length)).replace(/^\/+/, '')
   return new URL(pathSuffix + requestUrl.search, ensureTrailingSlash(upstreamBaseUrl))
 }
 

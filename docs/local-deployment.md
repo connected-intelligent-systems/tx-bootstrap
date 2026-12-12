@@ -7,6 +7,9 @@ participant portals. For Rancher Desktop, see
 
 ## Start and verify
 
+If this machine already has connector data from Tractus-X EDC 0.13.0,
+read the [migration notes](participant.md#connector-security-update) first.
+
 You need Docker with Compose v2 and internet access for image builds and
 bootstrap tools. Run from the repository root:
 

@@ -59,7 +59,7 @@ spec:
             - name: EDC_HOSTNAME
               value: {{ include "tx-bootstrap-participant.componentName" (dict "root" . "component" "dataplane") | quote }}
             - name: EDC_PARTICIPANT_ID
-              value: {{ include "tx-bootstrap-participant.participantDid" . | quote }}
+              value: {{ .Values.identity.participantBpn | quote }}
             - name: EDC_PARTICIPANT_CONTEXT_ID
               value: {{ .Values.identity.participantContextId | quote }}
             - name: EDC_IAM_ISSUER_ID
@@ -100,8 +100,9 @@ spec:
               mountPath: /app/opentelemetry.properties
               subPath: opentelemetry.properties
               readOnly: true
+          # Verify the selector's route before trusting generic readiness.
           startupProbe:
-            httpGet: { path: /api/check/readiness, port: default }
+            httpGet: { path: /api/dataplane/control/v1/dataflows/check, port: control }
             periodSeconds: 10
             timeoutSeconds: 5
             failureThreshold: 30

@@ -18,6 +18,7 @@ OPERATOR_ONBOARDING_SERVICE_DIR="$ROOT/apps/operator-onboarding-service"
 PARTICIPANT_INIT_DIR="$ROOT/apps/participant-init"
 PARTICIPANT_PORTAL_DIR="$ROOT/apps/participant-portal"
 FEDERATED_CATALOG_DIR="$ROOT/apps/federated-catalog"
+EDC_CONTROLPLANE_DIR="$ROOT/apps/edc-controlplane"
 EDC_DATAPLANE_DIR="$ROOT/apps/edc-dataplane"
 export OPERATOR_EDGE_NETWORK="${OPERATOR_EDGE_NETWORK:-$PUBLIC_NETWORK}"
 export OPERATOR_COMPOSE_REF="${OPERATOR_COMPOSE_REF:-$ROOT/deploy/compose/operator.compose.yaml}"
@@ -26,6 +27,8 @@ export OPERATOR_ONBOARDING_SERVICE_IMAGE="${OPERATOR_ONBOARDING_SERVICE_IMAGE:-t
 export PARTICIPANT_PUBLIC_NETWORK="${PARTICIPANT_PUBLIC_NETWORK:-$PUBLIC_NETWORK}"
 export PARTICIPANT_INIT_IMAGE="${PARTICIPANT_INIT_IMAGE:-tx-bootstrap-participant-init:local}"
 export PARTICIPANT_PORTAL_BACKEND_IMAGE="${PARTICIPANT_PORTAL_BACKEND_IMAGE:-tx-bootstrap-participant-portal-backend:local}"
+export EDC_CONTROLPLANE_IMAGE="${EDC_CONTROLPLANE_IMAGE:-tx-bootstrap-edc-controlplane:local}"
+export EDC_DATAPLANE_IMAGE="${EDC_DATAPLANE_IMAGE:-tx-bootstrap-edc-dataplane-base:local}"
 export FEDERATED_CATALOG_IMAGE="${FEDERATED_CATALOG_IMAGE:-tx-bootstrap-federated-catalog:local}"
 
 # shellcheck source=compose-lib.sh
@@ -52,8 +55,14 @@ build_local_images() {
         docker build -t "$FEDERATED_CATALOG_IMAGE" -f "$FEDERATED_CATALOG_DIR/Dockerfile" "$FEDERATED_CATALOG_DIR"
     fi
 
-    if [ "${EDC_DATAPLANE_IMAGE:-}" = "tx-bootstrap-edc-dataplane:local" ]; then
-        docker build -t "$EDC_DATAPLANE_IMAGE" -f "$EDC_DATAPLANE_DIR/Dockerfile" "$EDC_DATAPLANE_DIR"
+    if [ "$EDC_CONTROLPLANE_IMAGE" = "tx-bootstrap-edc-controlplane:local" ]; then
+        docker build -t "$EDC_CONTROLPLANE_IMAGE" "$EDC_CONTROLPLANE_DIR"
+    fi
+
+    if [ "$EDC_DATAPLANE_IMAGE" = "tx-bootstrap-edc-dataplane-base:local" ]; then
+        docker build --target base -t "$EDC_DATAPLANE_IMAGE" "$EDC_DATAPLANE_DIR"
+    elif [ "$EDC_DATAPLANE_IMAGE" = "tx-bootstrap-edc-dataplane:local" ]; then
+        docker build -t "$EDC_DATAPLANE_IMAGE" "$EDC_DATAPLANE_DIR"
     fi
 }
 
