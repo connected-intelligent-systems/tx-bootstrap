@@ -11,82 +11,54 @@ the [Compose application](../deploy/README.md) or
 [participant Helm chart](../deploy/helm/participant/README.md).
 
 The initialization job prepares the wallet and connector keys automatically.
-The participant portal stores its onboarding state in PostgreSQL; database
-migrations run before the portal starts.
+A migration job prepares the portal's PostgreSQL schema before startup.
 
 ## Connector security update
 
-[CVE-2026-126086](https://github.com/advisories/GHSA-c428-7pwp-hf5x) can let a
-participant pass credential checks without holding the required credentials.
-The [Tractus-X maintainers](https://www.eclipse.org/lists/tractusx-dev/msg00787.html)
-recommend [0.12.3](https://github.com/eclipse-tractusx/tractusx-edc/releases/tag/0.12.3).
-They do not plan a fix for 0.13.0. The connector defaults in tx-bootstrap
-through 0.5.4 are affected. Isolate affected participants from untrusted
-peers until replaced. Review agreements and transfers accepted during the
-exposure window before resuming data exchange.
+Use a [fresh installation](security.md#replace-an-affected-deployment)
+for 0.6.0. **Do not attach an EDC 0.13.0 database to 0.12.3.**
 
-### Fresh installation required
+### Connector images
 
-Start 0.6.0 with empty databases, Vault storage and catalog volumes.
-**Do not run EDC 0.12.3 against a 0.13.0 database.** The newer schema
-contains incompatible migrations. Editing migration history can corrupt
-the connector state. Keep backups offline for audit and follow the
-[replacement procedure](security.md#replace-an-affected-deployment).
+Use matching tx-bootstrap images. Local scripts build them automatically.
+For source Compose, set both variables below. Helm uses the chart version
+by default.
 
-### Deploy matching participant components
+| Compose variable         | Helm setting         | Image                                                                                       |
+| ------------------------ | -------------------- | ------------------------------------------------------------------------------------------- |
+| `EDC_CONTROLPLANE_IMAGE` | `controlPlane.image` | `tx-bootstrap-edc-controlplane`                                                             |
+| `EDC_DATAPLANE_IMAGE`    | `dataPlane.image`    | `tx-bootstrap-edc-dataplane-base` or `tx-bootstrap-edc-dataplane` for [S3](s3-http-pull.md) |
 
-- Start from the 0.6.0 configuration. Deploy the participant, control plane,
-  data plane, portal and federated catalog together. Published Compose
-  artifacts pin image digests. Check rendered images and Helm overrides.
-- Source Compose requires `EDC_CONTROLPLANE_IMAGE` and `EDC_DATAPLANE_IMAGE`.
-  Remove the obsolete `TRACTUSX_EDC_TAG`. Use the
-  [tx-bootstrap control plane](../apps/edc-controlplane/README.md) built on
-  0.12.3. It includes upstream usage deadline enforcement missing from stock
-  0.12.3. The local scripts build it automatically. Helm uses
-  `controlPlane.image` with the stack version.
-- Use `tx-bootstrap-edc-dataplane-base` for standard transfers or
-  `tx-bootstrap-edc-dataplane` for [S3 HTTP-pull](s3-http-pull.md).
-  Both use the same 0.12.3 runtime. Rebuild any custom data planes.
-  Helm uses `dataPlane.image` with the stack version.
-- Custom control-plane settings use `TX_EDC_IAM_IATP_*` and
-  `EDC_IAM_TRUSTED-ISSUER_*`. IdentityHub 0.5.0 uses plain participant
-  BPNs in credential URLs. If multiple participants share a Docker network,
-  use a unique wallet hostname per participant in both
+The [control plane](../apps/edc-controlplane/README.md) includes usage deadline
+enforcement on top of EDC 0.12.3. The old `TRACTUSX_EDC_TAG` setting is obsolete.
+
+### Custom deployments
+
+- Use the participant BPN in credential URLs. If participants share a Docker
+  network, give each wallet a unique hostname in
   `TX_EDC_IAM_IATP_CREDENTIALSERVICE_URL` and `EDC_IAM_STS_OAUTH_TOKEN_URL`.
-  The data plane uses the BPN as its participant ID.
-- Keep the v3 discovery URL for participant API clients. The portal maps it
-  to the connector's `/v4alpha/connectordiscovery/dspversionparams` endpoint.
-  Keep the built-in catalog listener on port 8082 private.
-
-If you override data plane health checks, keep the selector's availability
-check. From the control plane network, a GET to
-`http://dataplane:8083/api/dataplane/control/v1/dataflows/check` in Compose
-should return HTTP 204. A data plane can answer the generic readiness check
-but return 404 on this route, causing transfers to fail with
-`No dataplane found`. Keep port 8083 private.
-
-Verify discovery, negotiation, an HTTP-pull transfer, token refresh and denial
-of an expired offer on the isolated stack before restoring traffic. Repeat
-the transfer after restarting the connectors.
+- Keep the built-in catalog listener on port 8082 and the data plane control
+  API on port 8083 private.
+- A generic readiness check can pass while transfers fail with
+  `No dataplane found`. From the Compose control plane network, check that
+  `GET http://dataplane:8083/api/dataplane/control/v1/dataflows/check`
+  returns HTTP 204.
 
 ## Onboarding
 
-1. Ask the operator to create an invitation and provide your assigned BPN.
-2. Configure `PARTICIPANT_BPN` and `ONBOARDING_REGISTRATION_TOKEN` with those
-   values. Keep the token secret.
-3. Set your public hostname and the operator's endpoints, then start the stack.
-4. Open the participant portal. It submits the DID and connector endpoints,
-   waits for operator setup, and requests credentials from the local wallet.
-5. Once onboarding is active, use the portal to manage assets, discover data,
-   negotiate contracts, and transfer data.
+1. Ask the operator for an invitation and your assigned BPN.
+2. Set `PARTICIPANT_BPN`, your public hostname and the operator endpoints.
+   Put the full registration token in `ONBOARDING_REGISTRATION_TOKEN` or
+   attach it in the portal after startup.
+3. Start the stack and open the portal. It submits your DID and endpoints,
+   waits for operator setup and requests credentials from the local wallet.
+4. Once onboarding is active, use the portal to manage assets, discover
+   data, negotiate contracts and transfer data.
 
-Without an invitation, the portal shows a missing-invite status. An existing
-invitation can also be attached through `/api/onboarding/attach`.
-
-If the operator replaces your invitation token, attach the replacement even
-when its case ID is unchanged. The portal validates and saves the new secret
-without discarding its credential request history. Token recovery keeps the
-previous token valid if the replacement email cannot be sent.
+To attach an invitation through the portal API, send
+`POST /api/onboarding/attach` with `{"registrationToken":"<token>"}`.
+If the operator replaces your token, attach the replacement even when
+the case ID is unchanged. Keep the token secret.
 
 ## Main configuration
 
@@ -97,7 +69,7 @@ previous token valid if the replacement email cannot be sent.
 | `PARTICIPANT_PUBLIC_HOST`, `PARTICIPANT_DID_HOST`  | Public connector and DID hostnames; usually identical |
 | `BPN_ISSUER`, `ISSUER_DID_HOST`, `BDRS_SERVER_URL` | Operator identity and directory endpoint              |
 | `ONBOARDING_DATASPACE_ADMIN_API_URL`               | Operator onboarding API URL, including `/api`         |
-| `ONBOARDING_REGISTRATION_TOKEN`                    | Invitation supplied by the operator                   |
+| `ONBOARDING_REGISTRATION_TOKEN`                    | Registration token from the operator                  |
 | `PARTICIPANT_PORTAL_AUTH_MODE`                     | `forwarded-header` for authenticated deployments      |
 
 Use unique database names and credentials per participant. The
@@ -112,7 +84,7 @@ proxy uses different paths, override the `PUBLIC_*` settings, including
 
 ## Public and private access
 
-Expose only the connector's public routes through HTTPS:
+Expose the following public routes through HTTPS.
 
 | Route                                         | Purpose                       |
 | --------------------------------------------- | ----------------------------- |
@@ -128,20 +100,20 @@ the optional [operator tunnel](participant-tunnel.md).
 
 The portal requires a trusted authentication proxy when using
 `forwarded-header`. Set `PARTICIPANT_PORTAL_AUTH_HEADER` to the identity header
-that the proxy overwrites. The local demo supplies Basic Auth gateways.
+that the proxy overwrites. The local Compose demo supplies Basic Auth gateways.
 Unauthenticated `none` mode grants administrator access and is suitable only
 for isolated development.
 
 ## API access
 
 Create scoped machine tokens under **Settings → API clients** in the portal.
-Copy the token at creation or rotation; it is shown only once. Send it as:
+Copy the token when you create or rotate it. It is shown only once. Send it in the authorization header.
 
 ```text
 Authorization: Bearer txb_...
 ```
 
-The participant-facing API provides:
+The participant API exposes the following paths.
 
 | Path                            | Purpose                                                       |
 | ------------------------------- | ------------------------------------------------------------- |
@@ -164,9 +136,10 @@ security headers with a sandbox policy, so a document opened in the browser
 cannot run scripts. Loading a proxy response as a script, style sheet, worker,
 or frame returns HTTP 403.
 
-SPARQL queries are read-only and bounded: they need an outer `LIMIT`, are
-stopped after the configured timeout, and cannot use `SERVICE` to query other
-endpoints. Only one query runs at a time; a concurrent request receives HTTP 503.
+SPARQL queries are read-only. They require an outer `LIMIT`, time out after
+the configured interval and cannot use `SERVICE` to query other endpoints.
+Each catalog process handles one query at a time. A concurrent query
+receives HTTP 503.
 
 ## API descriptions for shared data
 

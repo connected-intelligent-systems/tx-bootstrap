@@ -1,17 +1,14 @@
 # Local Compose deployment
 
-Run one operator, one provider, and one consumer on your machine. The demo
-includes PostgreSQL, a separate Vault for each role, and authenticated
-participant portals. For Rancher Desktop, see
-[Local Kubernetes](../deploy/local_k8s/README.md).
+The demo runs an operator, a provider and a consumer on one machine.
+They share a PostgreSQL server with separate databases and each has its
+own Vault. For Rancher Desktop, see [Local Kubernetes](../deploy/local_k8s/README.md).
 
 ## Start and verify
 
-**0.6.0 requires empty storage on first install.** All earlier versions
-are deprecated. If you have an older stack, [retire it first](#replace-an-older-installation).
-
-You need Docker with Compose v2 and internet access for image builds and
-bootstrap tools. Run from the repository root:
+If you ran an earlier version, [retire it first](#replace-an-older-installation).
+Use a trusted machine with Docker, Compose v2 and internet access. Run from
+the repository root.
 
 ```sh
 deploy/local_compose/scripts/up.sh
@@ -19,39 +16,32 @@ deploy/local_compose/scripts/bootstrap.sh
 deploy/local_compose/scripts/e2e.sh
 ```
 
-- `up.sh` builds the local images and starts the infrastructure and applications.
-- `bootstrap.sh` creates the demo participants, prepares a provider asset, and
-  completes onboarding. Rerunning it recreates the demo onboarding records.
-- `e2e.sh` checks authentication, catalog access, contract negotiation, and a
-  data transfer.
-
-The first build can take a while. Wait for the application services to become
-healthy before bootstrapping. The startup script prints the service URLs.
+- `up.sh` builds the images, starts the services and prints the local URLs.
+- `bootstrap.sh` onboards the demo participants and creates a provider asset.
+  Rerunning it replaces the demo onboarding records.
+- `e2e.sh` changes the provider control plane's network address and checks
+  discovery, negotiation, transfer, token refresh and rejection after expiry.
 
 ## Open the portals
 
-| Service              | Default URL              | Authentication        |
-| -------------------- | ------------------------ | --------------------- |
-| Operator console     | <http://localhost:39080> | Local loopback access |
-| Provider portal      | <http://localhost:29283> | Basic Auth            |
-| Consumer portal      | <http://localhost:19283> | Basic Auth            |
-| Provider machine API | <http://localhost:29282> | Scoped bearer token   |
-| Consumer machine API | <http://localhost:19282> | Scoped bearer token   |
+| Service              | Default URL              | Authentication               |
+| -------------------- | ------------------------ | ---------------------------- |
+| Operator console     | <http://localhost:39080> | Network trust, loopback only |
+| Provider portal      | <http://localhost:29283> | Basic Auth                   |
+| Consumer portal      | <http://localhost:19283> | Basic Auth                   |
+| Provider machine API | <http://localhost:29282> | Scoped bearer token          |
+| Consumer machine API | <http://localhost:19282> | Scoped bearer token          |
 
-The local portal login is `admin` / `local-admin-password`. These credentials
-and the HTTP-only setup are for local development. Use HTTPS and an
-authentication proxy for externally reachable deployments.
+Sign in to either portal with `admin` / `local-admin-password`. The demo
+uses HTTP and shared credentials. Keep the ports bound to loopback.
 
-Create machine-client tokens under **Settings → API clients** in a participant
-portal. The machine gateways serve `/api/management`, `/api/federated-catalog`,
-and `/api/data/`; `/api/openapi.json` describes the available operations.
-See [Participant API access](participant.md#api-access).
+For machine access, create a scoped token under **Settings → API clients**
+in the portal. See [participant API access](participant.md#api-access).
 
 ## Configure the demo
 
 The scripts use [local.env.example](../deploy/local_compose/local.env.example)
-by default. To use a custom copy, export its absolute path before running any
-of the lifecycle commands:
+by default. To use a custom copy, export its absolute path for all commands.
 
 ```sh
 export TX_BOOTSTRAP_ENV_FILE=/absolute/path/to/local.env
@@ -65,10 +55,10 @@ images. Change its image references to test published builds.
 `http://demo-data-api:8080/data` service. Set it to another reachable endpoint
 to use your own demo data.
 
-To change the portal login, generate a bcrypt entry:
+To change the portal login, generate a bcrypt entry at the password prompt.
 
 ```sh
-htpasswd -nbB admin 'new-password'
+htpasswd -nB admin
 ```
 
 Update `PORTAL_BASIC_AUTH_USERS`, `PORTAL_ADMIN_USERNAME`, and
@@ -77,34 +67,31 @@ htpasswd value so its dollar signs remain literal.
 
 ## Replace an older installation
 
-All releases through 0.5.4 are affected by the
-[connector security issue](security.md). There is no in-place upgrade.
-The default 0.6 project prefix is `tx-bootstrap-v06` and the network is
-`tx-bootstrap-v06-public`. The published ports are unchanged.
+0.6.0 uses the project prefix `tx-bootstrap-v06` and shared network
+`tx-bootstrap-v06-public`. The ports are unchanged. Keep old volumes
+offline.
 
-1. Isolate the old stack and preserve logs and transfer records. From the
-   **old checkout**, with its original environment file, project prefix and
-   tunnel setting, run `deploy/local_compose/scripts/down.sh`. This frees
-   the ports and retains named volumes.
-2. Back up the stopped volumes, the environment file, bind-mounted data and
-   secrets. Include PostgreSQL, all Vault data and recovery material, catalogs
-   and any tunnel state. Use encrypted storage and verify a restore offline.
-   Keep the backup for review. Do not mount it into 0.6.0.
-3. Use a fresh checkout and shell. Start with the new `local.env.example`
-   and fresh credentials. Remove old image overrides, `COMPOSE_PROJECT_NAME`, `TRACTUSX_EDC_TAG`
-   and any previous `TX_BOOTSTRAP_ENV_FILE` or `TX_BOOTSTRAP_LOCAL_DIR`.
-   Use the new defaults or choose a unique project prefix and matching
-   public network names. Run [Start and verify](#start-and-verify).
-4. Re-enroll participants and recreate any assets, policies and agreements
-   you need. The demo bootstrap creates sample data only. Old volumes can
-   remain offline until you decide to dispose of them.
+1. [Isolate affected connectors](security.md#replace-an-affected-deployment)
+   and save logs. From the **old checkout** with its original environment
+   and tunnel setting, run `deploy/local_compose/scripts/down.sh` without
+   `--volumes` to free the ports.
+2. [Back up the stopped volumes](#back-up-local-volumes), bind mounts,
+   configuration and secrets. Verify a restore offline.
+3. Start with a clean shell, the new checkout and its `local.env.example`.
+   Follow [Start and verify](#start-and-verify). The demo creates sample
+   data only. Re-enroll other participants separately.
+
+If startup refuses an old volume, choose a fresh `COMPOSE_PROJECT_PREFIX`.
+Use the same new network name for `TX_BOOTSTRAP_PUBLIC_NETWORK`,
+`OPERATOR_EDGE_NETWORK` and `PARTICIPANT_PUBLIC_NETWORK`. Unset
+`COMPOSE_PROJECT_NAME` and `TRACTUSX_EDC_TAG`.
 
 ### Back up local volumes
 
 Use `docker volume ls` and `docker volume inspect` to confirm the exact
 project and volume names. For each stopped volume, set `VOLUME` to its
 name and `BACKUP_DIR` to an existing protected directory on encrypted
-storage. This example writes a new archive and lists it for verification.
+storage. This example writes a new archive and checks that it can be read.
 
 ```sh
 (
@@ -121,27 +108,17 @@ storage. This example writes a new archive and lists it for verification.
 
 ## Stop or reset
 
-Within 0.6, `deploy/local_compose/scripts/down.sh` keeps data for the
-next `up.sh`. Keep issuer status lists available while wallets are running.
-See [wallet checks](security.md#protect-existing-wallet-credentials).
+Run `deploy/local_compose/scripts/down.sh` to stop the demo and retain its
+data for the next `up.sh`. Keep the original environment file and tunnel
+setting for both commands.
 
-**Destructive reset.** Only after verifying your backups, run the following
-from the checkout and environment belonging to the installation you want
-to discard. It deletes the project's named volumes, including databases
-and Vault keys. Use the original tunnel setting to include tunnel volumes.
-Set `REMOVE_NETWORK=1` only if no other projects depend on that network.
+**Destructive reset.** This deletes the project's named volumes, including
+databases and Vault keys. Check the project and backups first.
 
 ```sh
 deploy/local_compose/scripts/down.sh --volumes
 ```
 
-## Deployment model
-
-The roles share one PostgreSQL server but use separate databases, credentials,
-and Vaults. Docker networks separate backend traffic from public protocol
-endpoints. The local public network simulates connectivity between the three
-organizations.
-
-For deployments beyond this demo, use the [deployment guide](../deploy/README.md).
-Optional [local tunnel mode](participant-tunnel.md#local-tunnel-mode) exercises
-a consumer that receives public traffic through the operator's tunnel.
+Set `REMOVE_NETWORK=1` only if no other projects need the shared network.
+See [local tunnel mode](participant-tunnel.md#local-tunnel-mode) for a
+consumer behind the operator tunnel.

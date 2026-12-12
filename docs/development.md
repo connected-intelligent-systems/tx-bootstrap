@@ -15,8 +15,11 @@ npm run verify
 ```
 
 `npm run verify` builds and checks the applications, runs their tests,
-validates shell scripts, and checks the Compose and Helm deployments.
-[Documentation builds](documentation.md) run separately.
+checks shell syntax, validates Compose configuration and renders Helm charts.
+Set `TXB_TEST_DATABASE_URL` to a disposable PostgreSQL database to include
+the network enrollment integration tests. Without it, that suite is skipped.
+[Documentation builds](documentation.md) and [live exchanges](local-deployment.md#start-and-verify)
+run separately.
 
 ## Work on one application
 

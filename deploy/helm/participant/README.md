@@ -1,14 +1,9 @@
 # Participant chart
 
-> **Install 0.6.0 with empty storage.** Use a new release, databases,
-> Vault mounts, secrets and persistent volumes. Chart hooks initialize
-> the application schema. Upgrading pre-0.6 releases in place is unsupported.
-> See the [replacement procedure](../../../docs/security.md#replace-an-affected-deployment).
-
 Deploy one participant's wallet, EDC control and data planes, portal,
 federated catalog, gateways, and initialization jobs. PostgreSQL and Vault
 must be provisioned separately. See the
-[shared Helm prerequisites](../README.md#before-installation).
+[shared Helm prerequisites](../README.md#before-installation) for the 0.6.0 fresh install.
 
 ## Configure
 
@@ -25,8 +20,6 @@ Each participant needs a separate Vault KV mount or Vault instance so wallet
 and connector keys cannot overwrite another participant's credentials.
 See [Vault setup](../../README.md#vault-setup).
 
-Before replacing an existing connector, review the
-[security update](../../../docs/participant.md#connector-security-update).
 Keep `controlPlane.image` on the matching tx-bootstrap build for usage
 deadline enforcement. Select the optional [S3 data plane](../../../docs/s3-http-pull.md)
 through `dataPlane.image`.
@@ -137,6 +130,6 @@ tunnel terminates TLS at the participant and obtains its own certificate.
 `tunnel.tls` controls certificate and request-limit settings; allow outbound
 access to Headscale, relay servers, and the certificate authority.
 
-Keep the tunnel's persistent volume across restarts within 0.6. It stores the node
+Keep the tunnel's persistent volume across restarts. It stores the node
 identity and certificate and is retained on uninstall. Removing it requires
 a new enrollment key.

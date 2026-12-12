@@ -4,10 +4,8 @@ Build a Tractus-X-style dataspace with operator services, participant
 connectors, and web portals. tx-bootstrap provides a complete local demo and
 reusable deployment packages for development and research.
 
-> **All releases before 0.6.0 are deprecated.** Their default connectors
-> are affected by [CVE-2026-126086](https://github.com/advisories/GHSA-c428-7pwp-hf5x).
-> [Start fresh with 0.6.0](security.md#replace-an-affected-deployment).
-> There is no in-place upgrade.
+> **0.6.0 requires a fresh installation.** All earlier releases are
+> [deprecated for security reasons](security.md#connector-versions).
 
 ## Start here
 
@@ -24,25 +22,25 @@ identifiers to their DIDs. A DID is the public identity used by a connector.
 
 Each **participant** runs its own identity wallet, Tractus-X EDC connector,
 catalog, and portal. The portal handles onboarding and data exchange.
-Provider and consumer are two participants in the local demo; each keeps its
-own identity, credentials, and data.
+The local provider and consumer each keep their own identity, credentials
+and data.
 
 Local environments include PostgreSQL and Vault. Reusable Compose applications
 and Helm charts connect to PostgreSQL and Vault supplied by your platform.
 
 ## Guides
 
-| Goal                                              | Guide                                                   |
-| ------------------------------------------------- | ------------------------------------------------------- |
-| Choose a deployment format                        | [Deployment options](../deploy/README.md)               |
-| Review security findings and replace an old stack | [Security review](security.md)                          |
-| Deploy to Kubernetes                              | [Helm charts](../deploy/helm/README.md)                 |
-| Prepare databases                                 | [PostgreSQL provisioning](../deploy/database/README.md) |
-| Manage participants and invitations               | [Operator services](operator.md)                        |
-| Onboard and use a connector                       | [Participant runtime](participant.md)                   |
-| Connect a participant without public ingress      | [Participant tunnel](participant-tunnel.md)             |
-| Share objects from S3 storage                     | [S3 HTTP-pull](s3-http-pull.md)                         |
-| Build or change the project                       | [Development](development.md)                           |
+| Goal                                         | Guide                                                   |
+| -------------------------------------------- | ------------------------------------------------------- |
+| Choose a deployment format                   | [Deployment options](../deploy/README.md)               |
+| Replace an older installation                | [Security review](security.md)                          |
+| Deploy to Kubernetes                         | [Helm charts](../deploy/helm/README.md)                 |
+| Prepare databases                            | [PostgreSQL provisioning](../deploy/database/README.md) |
+| Manage participants and invitations          | [Operator services](operator.md)                        |
+| Onboard and use a connector                  | [Participant runtime](participant.md)                   |
+| Connect a participant without public ingress | [Participant tunnel](participant-tunnel.md)             |
+| Share objects from S3 storage                | [S3 HTTP-pull](s3-http-pull.md)                         |
+| Build or change the project                  | [Development](development.md)                           |
 
 See [Versioning and releases](versioning.md) for release notes and artifact
 versions. Source code is available on

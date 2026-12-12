@@ -19,7 +19,7 @@ PGSSLROOTCERT     # CA path if needed
 ```
 
 Inject credentials through your deployment platform. Keep administrator
-credentials out of application environment files and Kubernetes Secrets.
+credentials out of application environment files and application Secrets.
 
 ## Provision the operator
 
@@ -87,5 +87,5 @@ Rerunning the provisioners creates missing resources, updates supplied
 passwords, and repairs ownership and grants. They do not delete databases or
 roles. Plan and verify backups separately.
 
-The [local Compose demo](../../docs/local-deployment.md) runs the same
-provisioners automatically against its shared PostgreSQL instance.
+[Local Compose](../../docs/local-deployment.md) and
+[local Kubernetes](../local_k8s/README.md) run these provisioners automatically.
