@@ -4,7 +4,7 @@ set -euo pipefail
 ROOT="$(cd "$(dirname "${BASH_SOURCE[0]}")/../../.." && pwd)"
 LOCAL_DIR="${TX_BOOTSTRAP_LOCAL_DIR:-$ROOT/deploy/local_compose}"
 ENV_FILE="${TX_BOOTSTRAP_ENV_FILE:-$LOCAL_DIR/local.env.example}"
-RUNNER_IMAGE="${TX_BOOTSTRAP_RUNNER_IMAGE:-alpine:3.20}"
+RUNNER_IMAGE="${TX_BOOTSTRAP_RUNNER_IMAGE:-alpine:3.24}"
 
 if [ -f "$ENV_FILE" ]; then
     set -a
@@ -13,8 +13,13 @@ if [ -f "$ENV_FILE" ]; then
     set +a
 fi
 
-PREFIX="${COMPOSE_PROJECT_PREFIX:-tx-bootstrap}"
-PUBLIC_NETWORK="${TX_BOOTSTRAP_PUBLIC_NETWORK:-tx-bootstrap-public}"
+# shellcheck source=compose-lib.sh
+source "$(dirname "${BASH_SOURCE[0]}")/compose-lib.sh"
+
+check_local_storage
+
+PREFIX="${COMPOSE_PROJECT_PREFIX:-tx-bootstrap-v06}"
+PUBLIC_NETWORK="${TX_BOOTSTRAP_PUBLIC_NETWORK:-tx-bootstrap-v06-public}"
 CONTAINER="tx-bootstrap-e2e-$$"
 
 cleanup() {
@@ -25,6 +30,33 @@ trap cleanup EXIT
 docker network inspect "$PUBLIC_NETWORK" >/dev/null
 docker network inspect "${PREFIX}-consumer-internal" >/dev/null
 docker network inspect "${PREFIX}-provider-internal" >/dev/null
+
+echo "=== Wallet connectivity at container creation ==="
+# A fresh one-off container sees only the networks declared in Compose.
+# Testing the running wallet would miss a late network attachment by up.sh.
+for role in provider consumer; do
+    compose "$role" run --rm --no-deps -T --entrypoint wget identityhub \
+        -q -T 5 -O /dev/null "http://${ISSUER_DID_HOST:-issuer-did}/${BPN_ISSUER:-BPNL00000003CRHK}/did.json" || {
+        echo "The $role wallet cannot reach the issuer at startup" >&2
+        exit 1
+    }
+    echo "  $role wallet can reach the issuer at startup"
+done
+
+echo "=== Local Vault application tokens ==="
+for role in operator provider consumer; do
+    vault="$(docker ps --quiet \
+        --filter "label=com.docker.compose.project=${PREFIX}-$role" \
+        --filter label=com.docker.compose.service=vault)"
+    for path in sys/policies/acl/test auth/token/create; do
+        capabilities="$(docker exec "$vault" vault token capabilities "$path")"
+        if [ "$capabilities" != "deny" ]; then
+            echo "Unexpected $role application token access to $path" >&2
+            exit 1
+        fi
+    done
+    echo "  $role cannot edit policies or issue tokens"
+done
 
 # Gives a running container a new address on a network, as recreating it would,
 # while a placeholder holds the old one. The container keeps its aliases.

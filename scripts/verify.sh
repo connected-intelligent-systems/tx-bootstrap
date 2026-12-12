@@ -12,6 +12,18 @@ for command in npm uv docker helm git; do
 done
 
 npm run version:check
+
+# The 0.13.0 line is unpatched for CVE-2026-126086. Both runtime pins must
+# match the distribution version covered by the participant API tests.
+edc_version=$(node -p "require('./apps/participant-portal/server/src/openapi/participant-api.openapi.json')['x-upstream'].distributionVersion")
+for plane in controlplane dataplane; do
+  dockerfile="apps/edc-$plane/Dockerfile"
+  if ! grep -Fq ":${edc_version}@sha256:" "$dockerfile"; then
+    echo "Expected a digest-pinned Tractus-X EDC $edc_version in $dockerfile" >&2
+    exit 1
+  fi
+done
+
 npm run lint
 npm run build
 npm test

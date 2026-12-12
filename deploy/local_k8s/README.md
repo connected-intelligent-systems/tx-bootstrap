@@ -1,59 +1,77 @@
 # Local Kubernetes deployment
 
-Run an operator, a provider, and a consumer on Rancher Desktop using the
-reusable Helm charts. The scripts also install one PostgreSQL cluster and
-one persistent Vault with isolated databases, credentials, and secret mounts.
-This environment is intended for local integration testing.
+The local scripts deploy one operator and two participants using the Helm
+charts. CloudNativePG manages one PostgreSQL cluster. Each role has
+separate databases and a separate mount in a shared Vault.
+
+> **Use an isolated cluster.** The demo uses HTTP and shared credentials.
+> Both participant portals grant administrator access without authentication.
+> Restrict access to Traefik. The console requires `OPERATOR_CONSOLE_API_KEY`
+> from the local environment file.
 
 ## Prerequisites
 
-- Rancher Desktop with Kubernetes and its Traefik ingress controller enabled
-- current Kubernetes context set to `rancher-desktop`
-- Docker, `kubectl`, Helm 4.2.1, `jq`, and `openssl`
-- enough memory for the operator and both participants
-- access to the configured image and chart repositories
+- Rancher Desktop with Kubernetes, Traefik and the Docker engine enabled
+- Current Kubernetes context and Docker engine pointing to Rancher Desktop
+- Docker, `kubectl`, Helm, `jq` and `openssl`
+- Access to the image and chart repositories and DNS resolution for `nip.io`
 
-The scripts use [local.env.example](local.env.example). To use a custom copy,
-export `TX_BOOTSTRAP_K8S_ENV_FILE` with its absolute path. The committed
-credentials are for this local cluster only.
+The scripts default to [local.env.example](local.env.example) and the
+`rancher-desktop` context. Set `TX_BOOTSTRAP_K8S_ENV_FILE` to the absolute
+path of a custom copy if needed. If you have an older installation,
+[retire it first](#replace-an-older-installation).
 
 ## Start and inspect
 
-Run from the repository root:
+Confirm the target context and run from the repository root.
 
 ```sh
+kubectl config current-context
 deploy/local_k8s/scripts/up.sh
 ```
 
-The script provisions infrastructure, builds local images, installs the
-applications, and runs verification. Inspect or repeat the checks with:
+`up.sh` provisions infrastructure, builds local images, installs the
+applications and prints their URLs after verification. To inspect the
+deployment or repeat the smoke checks, run the following commands.
 
 ```sh
 deploy/local_k8s/scripts/status.sh
 deploy/local_k8s/scripts/verify.sh
 ```
 
+The smoke checks cover service health, DID resolution, portal APIs and
+catalogs. For a full negotiation and transfer test, use
+[Local Compose](../../docs/local-deployment.md#start-and-verify).
+
 ## Access and configuration
 
-Hostnames and DIDs use `nip.io` names for `LOCAL_K8S_INGRESS_IP`. Unless your
-environment file sets it, the first installation reads the address of Rancher
-Desktop's Traefik service and keeps it in `.generated/ingress-ip` until
-`down.sh --volumes`. Host-side checks connect through
-`LOCAL_K8S_INGRESS_CONNECT_IP`, which defaults to `127.0.0.1` for Rancher
-Desktop's port forwarding.
+Generated values and credentials live under `deploy/local_k8s/.generated/`.
+Protect this directory. The local Vault stores its unseal key in the cluster
+for automatic restarts.
 
-Rancher Desktop can assign its VM a new address after a restart. The
-participants then no longer reach each other, and `verify.sh` reports the old
-and new address. Reinstall with `down.sh --volumes` and `up.sh`, or add the old
-address in the VM until its next restart:
+Unless you set `LOCAL_K8S_INGRESS_IP`, the first installation reads Traefik's
+address and saves it in `.generated/ingress-ip`. The `nip.io` hostnames in
+DIDs depend on this address. `LOCAL_K8S_INGRESS_CONNECT_IP` defaults to
+`127.0.0.1` for host-side checks only. It does not restrict ingress access.
 
-```sh
-rdctl shell sudo ip addr add <old address>/32 dev vznat
-```
+If the VM address changes after a restart, run `verify.sh` and compare the
+saved address with Traefik's current address. Restore the original address
+for an existing deployment. A disposable demo can be [reset](#stop-or-reset)
+to generate new identities.
 
-Generated values and credentials are stored under the ignored `.generated/`
-directory. TLS is disabled locally; configure real DNS and TLS for other
-clusters.
+## Replace an older installation
+
+0.6.0 requires empty storage. `up.sh` checks the four `tx-*` namespaces
+listed below before changing infrastructure. It refuses to reuse any of
+them without the 0.6 storage label.
+
+1. Inspect `helm list -A` and `kubectl get pvc -A`. Follow the
+   [backup and replacement procedure](../../docs/security.md#replace-an-affected-deployment).
+   Include Kubernetes Secrets and the private `.generated/` directory.
+2. Use a fresh cluster or, on a dedicated disposable cluster, run the
+   [destructive reset](#stop-or-reset) from the old checkout.
+3. Use a clean checkout and new environment file. [Start the stack](#start-and-inspect)
+   and enroll participants again.
 
 ## Stop or reset
 
@@ -63,13 +81,12 @@ Remove application releases while keeping PostgreSQL and Vault data:
 deploy/local_k8s/scripts/down.sh
 ```
 
-To delete local infrastructure and persistent state too:
+**Destructive reset.** This command deletes the entire `tx-operator`,
+`tx-provider`, `tx-consumer`, `tx-infra` and `cnpg-system` namespaces,
+including persistent claims. It also uninstalls the CloudNativePG operator.
+Run it only on a dedicated local cluster after verifying backups and
+confirming no other workloads depend on those resources.
 
 ```sh
 deploy/local_k8s/scripts/down.sh --volumes
 ```
-
-Vault automatically unseals using a key stored in the same cluster. This
-convenience, single-instance infrastructure, and local storage are for local
-tests. A deployed environment needs its own backup, availability, TLS, secret
-management, and Vault unsealing arrangements.

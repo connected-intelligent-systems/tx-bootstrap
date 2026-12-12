@@ -6,22 +6,24 @@ components keep their upstream versions.
 
 ## Choose a build
 
-| Build       | Version format           | Use                              |
-| ----------- | ------------------------ | -------------------------------- |
-| Release     | `0.5.4`                  | A published, fixed stack version |
-| Development | `0.5.4-dev.sha.<commit>` | A specific build from `main`     |
-| Local       | `local`                  | Images built from your checkout  |
+Use a release tag, a commit-specific development build or a digest to
+reproduce a deployment. The following examples show the naming convention.
 
-Prefer an explicit release, development version, or digest for repeatable
-deployments. Floating aliases such as `latest` can change.
+| Build       | Version format           | Use                             |
+| ----------- | ------------------------ | ------------------------------- |
+| Release     | `0.6.0`                  | Versioned release artifacts     |
+| Development | `0.6.0-dev.sha.<commit>` | A specific build from `main`    |
+| Local       | `local`                  | Images built from your checkout |
+
+Releases through 0.5.4 are [deprecated](security.md#connector-versions).
+Use [empty storage for 0.6.0](security.md#replace-an-affected-deployment).
 
 ## Prepare a release
 
-From the repository root, set the next version and validate it. For example,
-to prepare a patch after `0.5.4`:
+To prepare a patch after `0.6.0`, run these commands from the repository root.
 
 ```sh
-npm run version:set -- 0.5.5
+npm run version:set -- 0.6.1
 npm run version:check
 ```
 
@@ -32,7 +34,7 @@ major versions for breaking changes. Before `1.0.0`, a minor release may carry
 a documented breaking change.
 
 After the version update is merged, tag the intended release commit using the
-version recorded in that checkout:
+version recorded in that checkout.
 
 ```sh
 git tag "v$(cat VERSION)"
@@ -45,6 +47,12 @@ also publish immutable development builds. See the
 [release workflow](../.github/workflows/release.yml) for the publication steps.
 
 ## Release notes
+
+- [0.6.0](releases/0.6.0.md) — Fresh installation required, connector security fix and updated services
+
+### Deprecated releases
+
+These notes preserve the change history. The deprecation also covers 0.1.x.
 
 - [0.5.4](releases/0.5.4.md) — Quick catalog retries and a refresh button, onboarding a revoked BPN again
 - [0.5.3](releases/0.5.3.md) — Compose gateways follow recreated services, local Kubernetes ingress address

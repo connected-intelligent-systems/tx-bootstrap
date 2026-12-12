@@ -4,6 +4,7 @@ import operationManifest from '../openapi/gateway-operations.json' with { type: 
 export interface GatewayOperation {
   method: string
   path: string
+  upstreamPath?: string
   scope: ApiClientScope
 }
 
@@ -15,20 +16,23 @@ export const federatedCatalogOperations = gatewayOperations.filter((operation) =
   operation.path.startsWith('/api/federated-catalog/'),
 )
 
-export function managementScope(method: string, originalUrl: string): ApiClientScope | null {
-  return operationScope(managementOperations, method, originalUrl)
+export function managementOperation(method: string, originalUrl: string): GatewayOperation | undefined {
+  return findOperation(managementOperations, method, originalUrl)
 }
 
 export function federatedCatalogScope(method: string, originalUrl: string): ApiClientScope | null {
-  return operationScope(federatedCatalogOperations, method, originalUrl)
+  return findOperation(federatedCatalogOperations, method, originalUrl)?.scope ?? null
 }
 
-function operationScope(operations: GatewayOperation[], method: string, originalUrl: string): ApiClientScope | null {
+function findOperation(
+  operations: GatewayOperation[],
+  method: string,
+  originalUrl: string,
+): GatewayOperation | undefined {
   const pathname = new URL(originalUrl, 'http://localhost').pathname
   const normalizedMethod = method.toUpperCase()
-  return (
-    operations.find((operation) => operation.method === normalizedMethod && pathPattern(operation.path).test(pathname))
-      ?.scope ?? null
+  return operations.find(
+    (operation) => operation.method === normalizedMethod && pathPattern(operation.path).test(pathname),
   )
 }
 

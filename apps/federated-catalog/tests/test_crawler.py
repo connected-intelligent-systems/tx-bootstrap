@@ -93,7 +93,7 @@ async def test_catalog_requests_use_the_discovered_dsp_version(tmp_path) -> None
 
     async def handler(request: httpx.Request) -> httpx.Response:
         body = json.loads(request.content)
-        if request.url.path.endswith("/connectordiscovery/dspversionparams"):
+        if request.url.path.endswith("/v4alpha/connectordiscovery/dspversionparams"):
             assert body["counterPartyAddress"] == "https://provider.example/dsp"
             assert body["counterPartyId"] == "did:web:provider"
             return httpx.Response(

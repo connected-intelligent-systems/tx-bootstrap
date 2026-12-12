@@ -125,7 +125,9 @@ export function createParticipantLifecycleService({
       contact_email: data.contactEmail,
       requested_role: data.requestedRole,
       issuer_did: issuerDid,
-      credential_request: buildCredentialRequest(assignedBpn),
+      // The wallet deduplicates by holderPid. A new case for the same
+      // business partner must not reuse a completed credential request.
+      credential_request: buildCredentialRequest(id),
       admin_notes: "",
       rejection_reason: "",
       setup_checks: [],

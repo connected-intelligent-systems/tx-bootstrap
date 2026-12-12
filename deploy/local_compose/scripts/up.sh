@@ -12,12 +12,13 @@ if [ -f "$ENV_FILE" ]; then
     set +a
 fi
 
-PUBLIC_NETWORK="${TX_BOOTSTRAP_PUBLIC_NETWORK:-tx-bootstrap-public}"
+PUBLIC_NETWORK="${TX_BOOTSTRAP_PUBLIC_NETWORK:-tx-bootstrap-v06-public}"
 OPERATOR_CONSOLE_DIR="$ROOT/apps/operator-console"
 OPERATOR_ONBOARDING_SERVICE_DIR="$ROOT/apps/operator-onboarding-service"
 PARTICIPANT_INIT_DIR="$ROOT/apps/participant-init"
 PARTICIPANT_PORTAL_DIR="$ROOT/apps/participant-portal"
 FEDERATED_CATALOG_DIR="$ROOT/apps/federated-catalog"
+EDC_CONTROLPLANE_DIR="$ROOT/apps/edc-controlplane"
 EDC_DATAPLANE_DIR="$ROOT/apps/edc-dataplane"
 export OPERATOR_EDGE_NETWORK="${OPERATOR_EDGE_NETWORK:-$PUBLIC_NETWORK}"
 export OPERATOR_COMPOSE_REF="${OPERATOR_COMPOSE_REF:-$ROOT/deploy/compose/operator.compose.yaml}"
@@ -26,6 +27,8 @@ export OPERATOR_ONBOARDING_SERVICE_IMAGE="${OPERATOR_ONBOARDING_SERVICE_IMAGE:-t
 export PARTICIPANT_PUBLIC_NETWORK="${PARTICIPANT_PUBLIC_NETWORK:-$PUBLIC_NETWORK}"
 export PARTICIPANT_INIT_IMAGE="${PARTICIPANT_INIT_IMAGE:-tx-bootstrap-participant-init:local}"
 export PARTICIPANT_PORTAL_BACKEND_IMAGE="${PARTICIPANT_PORTAL_BACKEND_IMAGE:-tx-bootstrap-participant-portal-backend:local}"
+export EDC_CONTROLPLANE_IMAGE="${EDC_CONTROLPLANE_IMAGE:-tx-bootstrap-edc-controlplane:local}"
+export EDC_DATAPLANE_IMAGE="${EDC_DATAPLANE_IMAGE:-tx-bootstrap-edc-dataplane-base:local}"
 export FEDERATED_CATALOG_IMAGE="${FEDERATED_CATALOG_IMAGE:-tx-bootstrap-federated-catalog:local}"
 
 # shellcheck source=compose-lib.sh
@@ -52,8 +55,14 @@ build_local_images() {
         docker build -t "$FEDERATED_CATALOG_IMAGE" -f "$FEDERATED_CATALOG_DIR/Dockerfile" "$FEDERATED_CATALOG_DIR"
     fi
 
-    if [ "${EDC_DATAPLANE_IMAGE:-}" = "tx-bootstrap-edc-dataplane:local" ]; then
-        docker build -t "$EDC_DATAPLANE_IMAGE" -f "$EDC_DATAPLANE_DIR/Dockerfile" "$EDC_DATAPLANE_DIR"
+    if [ "$EDC_CONTROLPLANE_IMAGE" = "tx-bootstrap-edc-controlplane:local" ]; then
+        docker build -t "$EDC_CONTROLPLANE_IMAGE" "$EDC_CONTROLPLANE_DIR"
+    fi
+
+    if [ "$EDC_DATAPLANE_IMAGE" = "tx-bootstrap-edc-dataplane-base:local" ]; then
+        docker build --target base -t "$EDC_DATAPLANE_IMAGE" "$EDC_DATAPLANE_DIR"
+    elif [ "$EDC_DATAPLANE_IMAGE" = "tx-bootstrap-edc-dataplane:local" ]; then
+        docker build -t "$EDC_DATAPLANE_IMAGE" "$EDC_DATAPLANE_DIR"
     fi
 }
 
@@ -129,8 +138,10 @@ print_local_urls() {
     printf "    Credential endpoint:       %s\n" "$(published_url consumer public-gateway 80 "/api/credentials")"
     printf "    DID document:              %s\n" "$(published_url consumer public-gateway 80 "/${consumer_bpn}/did.json")"
     echo
-    printf "  Local portal login: %s / %s\n" "${PORTAL_ADMIN_USERNAME:-admin}" "${PORTAL_ADMIN_PASSWORD:-local-admin-password}"
+    printf "  For portal credentials, see PORTAL_ADMIN_USERNAME and PORTAL_ADMIN_PASSWORD in %s\n" "$ENV_FILE"
 }
+
+check_local_storage
 
 if ! docker network inspect "$PUBLIC_NETWORK" >/dev/null 2>&1; then
     docker network create "$PUBLIC_NETWORK" >/dev/null
@@ -163,9 +174,9 @@ if tunnel_enabled; then
     connect_public_dns operator operator-console
 fi
 compose_up provider
-connect_public_dns provider identityhub controlplane dataplane participant-portal-backend federated-catalog
+connect_public_dns provider controlplane dataplane participant-portal-backend federated-catalog
 compose_up consumer
-connect_public_dns consumer identityhub controlplane dataplane participant-portal-backend federated-catalog
+connect_public_dns consumer controlplane dataplane participant-portal-backend federated-catalog
 
 echo "tx-bootstrap local stack started."
 echo "Public network: $PUBLIC_NETWORK"

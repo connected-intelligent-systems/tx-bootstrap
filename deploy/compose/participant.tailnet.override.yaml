@@ -35,7 +35,7 @@ services:
   # Encrypt with TLS-ALPN-01 through the tunnel itself: no DNS credentials and
   # no further inbound ports.
   tailnet-tls:
-    image: traefik:v3.7.17@sha256:f4bb143d1135a579b630ed491e17ec50f6f7c9c6a30585ff3d385471d2a86f5a
+    image: traefik:v3.7.22@sha256:bf60d74737622fa3afae634d6d438eb3504befd8c31ea0d89728455e66f57cc2
     restart: "${RESTART_POLICY:-unless-stopped}"
     init: true
     stop_grace_period: 30s
@@ -107,7 +107,7 @@ services:
     pids_limit: 256
 
   tailnet:
-    image: tailscale/tailscale:v1.104.4@sha256:ed6480b33c6eb67c9cbd203ed42b9fb57e361986725b6856def71b7a3d9e276c
+    image: tailscale/tailscale:v1.106.5@sha256:9119cc18a8d35d208f30dab95072c4311516c05f2419bc58b6f380008d10b387
     hostname: ${TAILNET_HOSTNAME:?TAILNET_HOSTNAME must be set}
     restart: "${RESTART_POLICY:-unless-stopped}"
     init: true

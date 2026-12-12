@@ -65,6 +65,34 @@ jobs:
           docker version --format 'Docker {{.Server.Version}}'
           docker compose version
 
+      - name: Reject pre-0.6 settings and storage before startup
+        if: matrix.mode == 'direct'
+        run: |
+          prefix="txb-legacy-$GITHUB_RUN_ID-$GITHUB_RUN_ATTEMPT"
+          export TX_BOOTSTRAP_ENV_FILE="$RUNNER_TEMP/legacy.env"
+          sed "s/tx-bootstrap-v06/$prefix/g" deploy/local_compose/local.env.example > "$TX_BOOTSTRAP_ENV_FILE"
+          expect_refusal() {
+            if deploy/local_compose/scripts/up.sh > "$RUNNER_TEMP/start.log" 2>&1; then
+              echo "Unexpected startup with legacy state"
+              exit 1
+            fi
+            grep -F "$1" "$RUNNER_TEMP/start.log"
+            if docker network inspect "$prefix-public" >/dev/null 2>&1; then
+              echo "Startup modified the network before refusing legacy state"
+              exit 1
+            fi
+          }
+          COMPOSE_PROJECT_NAME=legacy expect_refusal "Unset COMPOSE_PROJECT_NAME"
+          TRACTUSX_EDC_TAG=0.13.0 expect_refusal "Legacy EDC settings"
+          volume="${prefix}-operator_operator-vault-data"
+          docker volume create "$volume"
+          expect_refusal "Refusing to pair $volume"
+          docker volume rm "$volume"
+          volume="${prefix}-local-infrastructure_postgres-data"
+          docker volume create "$volume"
+          expect_refusal "Refusing to reuse $volume"
+          docker volume rm "$volume"
+
       - name: Start stack
         run: deploy/local_compose/scripts/up.sh
 

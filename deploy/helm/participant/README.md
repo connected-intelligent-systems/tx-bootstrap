@@ -3,7 +3,7 @@
 Deploy one participant's wallet, EDC control and data planes, portal,
 federated catalog, gateways, and initialization jobs. PostgreSQL and Vault
 must be provisioned separately. See the
-[shared Helm prerequisites](../README.md#before-installation).
+[shared Helm prerequisites](../README.md#before-installation) for the 0.6.0 fresh install.
 
 ## Configure
 
@@ -20,8 +20,9 @@ Each participant needs a separate Vault KV mount or Vault instance so wallet
 and connector keys cannot overwrite another participant's credentials.
 See [Vault setup](../../README.md#vault-setup).
 
-The optional S3 data-plane image is selected through `dataPlane.image`;
-see [S3 HTTP-pull](../../../docs/s3-http-pull.md).
+Keep `controlPlane.image` on the matching tx-bootstrap build for usage
+deadline enforcement. Select the optional [S3 data plane](../../../docs/s3-http-pull.md)
+through `dataPlane.image`.
 
 ## Required Secret
 
@@ -129,6 +130,6 @@ tunnel terminates TLS at the participant and obtains its own certificate.
 `tunnel.tls` controls certificate and request-limit settings; allow outbound
 access to Headscale, relay servers, and the certificate authority.
 
-Keep the tunnel's persistent volume across upgrades. It stores the node
+Keep the tunnel's persistent volume across restarts. It stores the node
 identity and certificate and is retained on uninstall. Removing it requires
 a new enrollment key.

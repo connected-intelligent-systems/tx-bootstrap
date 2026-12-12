@@ -4,6 +4,9 @@ Build a Tractus-X-style dataspace with operator services, participant
 connectors, and web portals. tx-bootstrap provides a complete local demo and
 reusable deployment packages for development and research.
 
+> **0.6.0 requires a fresh installation.** All earlier releases are
+> [deprecated for security reasons](security.md#connector-versions).
+
 ## Start here
 
 The [Local Compose guide](local-deployment.md) starts an operator, a provider,
@@ -19,8 +22,8 @@ identifiers to their DIDs. A DID is the public identity used by a connector.
 
 Each **participant** runs its own identity wallet, Tractus-X EDC connector,
 catalog, and portal. The portal handles onboarding and data exchange.
-Provider and consumer are two participants in the local demo; each keeps its
-own identity, credentials, and data.
+The local provider and consumer each keep their own identity, credentials
+and data.
 
 Local environments include PostgreSQL and Vault. Reusable Compose applications
 and Helm charts connect to PostgreSQL and Vault supplied by your platform.
@@ -30,6 +33,7 @@ and Helm charts connect to PostgreSQL and Vault supplied by your platform.
 | Goal                                         | Guide                                                   |
 | -------------------------------------------- | ------------------------------------------------------- |
 | Choose a deployment format                   | [Deployment options](../deploy/README.md)               |
+| Replace an older installation                | [Security review](security.md)                          |
 | Deploy to Kubernetes                         | [Helm charts](../deploy/helm/README.md)                 |
 | Prepare databases                            | [PostgreSQL provisioning](../deploy/database/README.md) |
 | Manage participants and invitations          | [Operator services](operator.md)                        |

@@ -135,7 +135,7 @@ IDENTITYHUB_HEALTH_URL="${IDENTITYHUB_HEALTH_URL:-http://identityhub:8081/api/ch
 IDENTITYHUB_SUPERUSER_API_KEY_ALIAS="${IDENTITYHUB_SUPERUSER_API_KEY_ALIAS:-super-user-apikey}"
 VAULT_ADDR="${VAULT_ADDR:-http://vault:8200}"
 VAULT_SECRET_PATH="${VAULT_SECRET_PATH:-/v1/secret}"
-VAULT_TOKEN="${VAULT_DEV_ROOT_TOKEN_ID:-${VAULT_TOKEN:-root}}"
+: "${VAULT_TOKEN:?VAULT_TOKEN must be set to a scoped participant token}"
 
 PUBLIC_DSP_CALLBACK_ADDRESS="${PUBLIC_DSP_CALLBACK_ADDRESS:-https://${PARTICIPANT_PUBLIC_HOST}/api/v1/dsp}"
 PUBLIC_CREDENTIAL_SERVICE_ENDPOINT="${PUBLIC_CREDENTIAL_SERVICE_ENDPOINT:-https://${PARTICIPANT_PUBLIC_HOST}/api/credentials/v1/participants/${IDENTITYHUB_CONTEXT_ID}}"
@@ -184,8 +184,8 @@ manifest="$(jq -n \
         }
     }')"
 
-# IdentityHub 0.4 (EDC 0.17) takes the context ID unencoded in URLs.
-IDENTITYHUB_CONTEXT_URL="${IDENTITYHUB_IDENTITY_URL}/v1alpha/participants/${IDENTITYHUB_CONTEXT_ID}"
+# IdentityHub 0.5 (EDC 0.18) takes the context ID unencoded in URLs.
+IDENTITYHUB_CONTEXT_URL="${IDENTITYHUB_IDENTITY_URL}/v1beta/participants/${IDENTITYHUB_CONTEXT_ID}"
 DID_DOCUMENT_ATTEMPTS="${DID_DOCUMENT_ATTEMPTS:-3}"
 DID_DOCUMENT_WAIT_SECONDS="${DID_DOCUMENT_WAIT_SECONDS:-15}"
 
@@ -195,7 +195,7 @@ create_participant_context() {
     # registered its routes; until then Jetty answers 404/405. Retry briefly.
     route_attempt=0
     while :; do
-        result="$(http_status_with_body POST "${IDENTITYHUB_IDENTITY_URL}/v1alpha/participants/" "$manifest")"
+        result="$(http_status_with_body POST "${IDENTITYHUB_IDENTITY_URL}/v1beta/participants/" "$manifest")"
         status="$(printf '%s' "$result" | sed -n '1p')"
         body="$(printf '%s' "$result" | sed '1d')"
         case "$status" in
@@ -207,8 +207,8 @@ create_participant_context() {
         sleep 2
     done
     case "$status" in
-        200|201|204) log "IdentityHub participant context created" ;;
-        409) log "IdentityHub participant context already exists" ;;
+        200|201|204) context_created=true; log "IdentityHub participant context created" ;;
+        409) context_created=false; log "IdentityHub participant context already exists" ;;
         *) printf '%s\n' "$body" >&2; fail "participant context creation failed with HTTP ${status}" ;;
     esac
 }
@@ -247,8 +247,13 @@ while :; do
     fi
     [ "$attempt" -lt "$DID_DOCUMENT_ATTEMPTS" ] ||
         fail "DID document for ${PARTICIPANT_DID} is not published with its key after ${attempt} attempts"
-    # Without a verification method no token of this participant can be
-    # verified, so the context cannot hold credentials yet; recreate it.
+    # A failed readiness check during an upgrade can also mean the identity
+    # API is temporarily unavailable. Never delete an existing wallet.
+    if [ "$context_created" != true ]; then
+        log "Waiting for existing participant context without recreating it"
+        attempt=$((attempt + 1))
+        continue
+    fi
     log "DID document lacks the participant key; recreating participant context (attempt $((attempt + 1)) of ${DID_DOCUMENT_ATTEMPTS})"
     result="$(http_status_with_body DELETE "$IDENTITYHUB_CONTEXT_URL")"
     case "$(printf '%s' "$result" | sed -n '1p')" in

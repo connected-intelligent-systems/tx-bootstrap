@@ -17,7 +17,7 @@ publicEndpoints:
   bdrsServerUrl: http://issuer.__INGRESS_IP__.nip.io/api/directory
 
 vault:
-  url: http://vault.tx-infra.svc.cluster.local:8200
+  url: http://vault.tx-infra:8200
   apiSecretPath: /v1/consumer
   healthCheckPath: /v1/sys/health
 
@@ -35,6 +35,18 @@ identityHub:
 participantInit:
   image:
     repository: tx-bootstrap-participant-init
+    tag: local
+    pullPolicy: Never
+
+controlPlane:
+  image:
+    repository: tx-bootstrap-edc-controlplane
+    tag: local
+    pullPolicy: Never
+
+dataPlane:
+  image:
+    repository: tx-bootstrap-edc-dataplane-base
     tag: local
     pullPolicy: Never
 

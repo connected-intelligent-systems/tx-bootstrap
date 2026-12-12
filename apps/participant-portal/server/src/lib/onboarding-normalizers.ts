@@ -1,4 +1,5 @@
 import { onboardingDefaults } from '../config/index.js'
+import { walletCredentialState } from './onboarding-credentials.js'
 import { isRecord, text } from './objects.js'
 import type { CredentialSummary, JsonRecord, OnboardingInput } from '../types.js'
 
@@ -51,7 +52,7 @@ export function extractCredentials(payload: unknown): CredentialSummary[] {
       id: String(record.id || credential.id || metadata.credentialObjectId || index),
       type: String(types.find((type) => type !== 'VerifiableCredential') || record.credentialType || 'credential'),
       issuer: String(issuer),
-      state: String(record.status || (record.verifiableCredential ? 'ISSUED' : record.state || '')),
+      state: walletCredentialState(record),
     }
   })
 }

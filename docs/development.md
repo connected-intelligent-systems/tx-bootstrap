@@ -15,8 +15,11 @@ npm run verify
 ```
 
 `npm run verify` builds and checks the applications, runs their tests,
-validates shell scripts, and checks the Compose and Helm deployments.
-[Documentation builds](documentation.md) run separately.
+checks shell syntax, validates Compose configuration and renders Helm charts.
+Set `TXB_TEST_DATABASE_URL` to a disposable PostgreSQL database to include
+the network enrollment integration tests. Without it, that suite is skipped.
+[Documentation builds](documentation.md) and [live exchanges](local-deployment.md#start-and-verify)
+run separately.
 
 ## Work on one application
 
@@ -35,7 +38,8 @@ Application-specific notes:
 
 - [Operator console](../apps/operator-console/README.md)
 - [Federated catalog](../apps/federated-catalog/README.md)
-- [Optional S3 data-plane image](../apps/edc-dataplane/README.md)
+- [EDC control-plane image](../apps/edc-controlplane/README.md)
+- [Standard and S3 data-plane images](../apps/edc-dataplane/README.md)
 - [Participant API generation](../apps/participant-portal/server/src/openapi/README.md)
 
 ## Repository layout

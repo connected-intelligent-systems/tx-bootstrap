@@ -1,16 +1,16 @@
 # tx-bootstrap
 
-Bootstrap and deployment tooling for a Tractus-X-style dataspace, intended for
-development and research.
+Run a Tractus-X-style dataspace for development and research. The local
+demo includes an operator, a provider and a consumer. The reusable Compose
+applications and Helm charts use your own PostgreSQL and Vault services.
 
-The repository includes operator services, participant connectors and portals,
-and a complete local demo with one operator, one provider, and one consumer.
-Reusable Docker Compose applications and Helm charts support deployments with
-externally managed PostgreSQL and Vault.
+> **Install 0.6.0 with empty storage.** Releases through 0.5.4 are deprecated
+> because of [CVE-2026-126086](https://github.com/advisories/GHSA-c428-7pwp-hf5x).
+> [Back up and retire an older installation](docs/security.md#replace-an-affected-deployment).
 
 ## Quick start
 
-Install Docker with Compose v2, then run from the repository root:
+On a trusted machine with Docker and Compose v2, run from the repository root.
 
 ```sh
 deploy/local_compose/scripts/up.sh
@@ -22,11 +22,7 @@ The startup script builds the application images and prints the local URLs.
 The provider and consumer portals use `admin` / `local-admin-password` for this
 local demo only.
 
-Stop the stack while keeping its data:
-
-```sh
-deploy/local_compose/scripts/down.sh
-```
+Run `deploy/local_compose/scripts/down.sh` to stop the demo and keep its data.
 
 See the [Local Compose guide](docs/local-deployment.md) for configuration,
 service URLs, and resetting the demo.
@@ -34,8 +30,9 @@ service URLs, and resetting the demo.
 ## Documentation
 
 The [documentation site](https://connected-intelligent-systems.github.io/tx-bootstrap/)
-is built with MkDocs and deployed from `main` through GitHub Actions.
+tracks `main`. The guides below match this checkout.
 
+- [Security review](docs/security.md) and [reporting vulnerabilities](SECURITY.md)
 - [Local Compose](docs/local-deployment.md) and [Local Kubernetes](deploy/local_k8s/README.md)
 - [Deployment options](deploy/README.md) and [Helm charts](deploy/helm/README.md)
 - [Operator services](docs/operator.md) and [Participant runtime](docs/participant.md)

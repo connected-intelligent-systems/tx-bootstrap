@@ -13,6 +13,9 @@ For a complete local installation, use
 
 ## Before installation
 
+Install 0.6.0 on [empty storage](../../docs/security.md#replace-an-affected-deployment).
+The chart hooks initialize schemas. They cannot migrate a pre-0.6 stack.
+
 1. [Provision PostgreSQL databases](../database/README.md) and Vault secrets.
 2. Create the namespace and the existing Kubernetes Secret required by the
    chart. Secrets must exist before the migration hooks run.

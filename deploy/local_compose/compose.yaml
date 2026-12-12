@@ -1,10 +1,10 @@
-name: ${COMPOSE_PROJECT_PREFIX:-tx-bootstrap}-local-infrastructure
+name: ${COMPOSE_PROJECT_PREFIX:-tx-bootstrap-v06}-local-infrastructure
 
 # Local-only shared PostgreSQL. The reusable operator and participant
 # applications continue to require an externally supplied database endpoint.
 services:
   postgres:
-    image: postgres:16
+    image: postgres:16.16-alpine
     restart: unless-stopped
     environment:
       POSTGRES_USER: ${POSTGRES_USER:-postgres}
@@ -31,14 +31,16 @@ services:
 
 networks:
   operator-database:
-    name: ${COMPOSE_PROJECT_PREFIX:-tx-bootstrap}-operator-database
+    name: ${COMPOSE_PROJECT_PREFIX:-tx-bootstrap-v06}-operator-database
     internal: true
   provider-database:
-    name: ${COMPOSE_PROJECT_PREFIX:-tx-bootstrap}-provider-database
+    name: ${COMPOSE_PROJECT_PREFIX:-tx-bootstrap-v06}-provider-database
     internal: true
   consumer-database:
-    name: ${COMPOSE_PROJECT_PREFIX:-tx-bootstrap}-consumer-database
+    name: ${COMPOSE_PROJECT_PREFIX:-tx-bootstrap-v06}-consumer-database
     internal: true
 
 volumes:
   postgres-data:
+    labels:
+      org.tractusx.tx-bootstrap.storage: "0.6"

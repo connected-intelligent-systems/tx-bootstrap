@@ -96,6 +96,8 @@ jobs:
       OPERATOR_ONBOARDING_SERVICE_IMAGE: ghcr.io/example/tx-bootstrap-operator-onboarding-service:validation
       PARTICIPANT_INIT_IMAGE: ghcr.io/example/tx-bootstrap-participant-init:validation
       PARTICIPANT_PORTAL_BACKEND_IMAGE: ghcr.io/example/tx-bootstrap-participant-portal-backend:validation
+      EDC_CONTROLPLANE_IMAGE: ghcr.io/example/tx-bootstrap-edc-controlplane:validation
+      EDC_DATAPLANE_IMAGE: ghcr.io/example/tx-bootstrap-edc-dataplane-base:validation
       FEDERATED_CATALOG_IMAGE: ghcr.io/example/tx-bootstrap-federated-catalog:validation
       HEADSCALE_URL: https://headscale.example.invalid
       TAILNET_HOSTNAME: bpnl000000000002
@@ -177,6 +179,7 @@ jobs:
           (cd "$work" && "$GITHUB_WORKSPACE/scripts/compose-image-defaults.sh" ghcr.io/example validation $files)
           (cd "$work" && env -u OPERATOR_CONSOLE_IMAGE -u OPERATOR_ONBOARDING_SERVICE_IMAGE \
             -u PARTICIPANT_INIT_IMAGE -u PARTICIPANT_PORTAL_BACKEND_IMAGE -u FEDERATED_CATALOG_IMAGE \
+            -u EDC_CONTROLPLANE_IMAGE -u EDC_DATAPLANE_IMAGE \
             docker compose ${{ steps.files.outputs.args }} config --quiet)
 
       - name: Log in to GitHub Container Registry
@@ -218,6 +221,8 @@ jobs:
             export OPERATOR_ONBOARDING_SERVICE_IMAGE="$registry/tx-bootstrap-operator-onboarding-service:$image_tag"
             export PARTICIPANT_INIT_IMAGE="$registry/tx-bootstrap-participant-init:$image_tag"
             export PARTICIPANT_PORTAL_BACKEND_IMAGE="$registry/tx-bootstrap-participant-portal-backend:$image_tag"
+            export EDC_CONTROLPLANE_IMAGE="$registry/tx-bootstrap-edc-controlplane:$image_tag"
+            export EDC_DATAPLANE_IMAGE="$registry/tx-bootstrap-edc-dataplane-base:$image_tag"
             export FEDERATED_CATALOG_IMAGE="$registry/tx-bootstrap-federated-catalog:$image_tag"
             docker compose ${{ steps.files.outputs.args }} \
               publish "$tag" --resolve-image-digests --yes

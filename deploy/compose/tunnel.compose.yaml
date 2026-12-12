@@ -40,7 +40,7 @@ services:
   # the tunnel-node-state volume.
   tunnel-node:
     <<: *runtime-defaults
-    image: tailscale/tailscale:v1.104.4@sha256:ed6480b33c6eb67c9cbd203ed42b9fb57e361986725b6856def71b7a3d9e276c
+    image: tailscale/tailscale:v1.106.5@sha256:9119cc18a8d35d208f30dab95072c4311516c05f2419bc58b6f380008d10b387
     hostname: ${TUNNEL_INGRESS_HOSTNAME:-txb-ingress}
     environment:
       TS_AUTHKEY: file:/run/secrets/ingress-authkey
@@ -93,7 +93,7 @@ services:
   # MagicDNS names never determine where a public hostname is forwarded.
   tunnel-router:
     <<: *runtime-defaults
-    image: nginxinc/nginx-unprivileged:1.30.4-alpine3.24@sha256:adf5042a17f4ecdd200c595fa9ffd1be37efb18f89a830bd1a00e4ab4d59d42c
+    image: nginx/nginx-unprivileged:1.30.9-alpine3.24@sha256:46616058d7d2fc49ef4c690a474cff668ad5a97e161e1e76b71d66a764c24330
     network_mode: service:tunnel-node
     entrypoint: [/bin/sh, /etc/nginx/tunnel-router.sh]
     environment:
@@ -131,7 +131,7 @@ services:
 
   traefik:
     <<: *runtime-defaults
-    image: traefik:v3.7.17@sha256:f4bb143d1135a579b630ed491e17ec50f6f7c9c6a30585ff3d385471d2a86f5a
+    image: traefik:v3.7.22@sha256:bf60d74737622fa3afae634d6d438eb3504befd8c31ea0d89728455e66f57cc2
     cap_drop:
       - ALL
     cap_add:

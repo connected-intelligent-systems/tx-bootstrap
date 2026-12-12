@@ -1,4 +1,4 @@
-name: ${COMPOSE_PROJECT_PREFIX:-tx-bootstrap}-provider
+name: ${COMPOSE_PROJECT_PREFIX:-tx-bootstrap-v06}-provider
 
 include:
   - path:
@@ -7,5 +7,6 @@ include:
       - ../participant-vault.override.yml
       - ../participant-database.override.yml
       - ../participant-auth.override.yml
+      - ../participant-network.override.yml
       - compose.override.yml
     env_file: .env.example

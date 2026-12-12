@@ -1,0 +1,14 @@
+# IdentityHub checks existing credentials during startup. It must be able to
+# fetch the issuer's status list before the rest of the participant is ready.
+services:
+  identityhub:
+    networks:
+      internet: {}
+
+networks:
+  # In tunnel mode only the consumer gateway moves to a private edge network.
+  public:
+    external: ${PARTICIPANT_PUBLIC_NETWORK_EXTERNAL:-true}
+  internet:
+    name: ${TX_BOOTSTRAP_PUBLIC_NETWORK:-tx-bootstrap-v06-public}
+    external: true

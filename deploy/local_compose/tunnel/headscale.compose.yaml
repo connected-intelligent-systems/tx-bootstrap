@@ -7,7 +7,7 @@
 
 services:
   headscale:
-    image: headscale/headscale:0.29.7@sha256:11f81665e842809db9fe3006a38c56a66e968baa5abd4bac498e86445572b970
+    image: headscale/headscale:0.29.8@sha256:f549a444481d7ab0ad8b506a7ee43cadb00001a20fbaec34b56f8ccb136735e0
     restart: "${RESTART_POLICY:-unless-stopped}"
     init: true
     security_opt:
@@ -35,7 +35,7 @@ services:
   # Creates the ingress node's single-use key once, which an operator would
   # otherwise put into TUNNEL_INGRESS_AUTHKEY_FILE.
   tunnel-bootstrap:
-    image: headscale/headscale:0.29.7-debug@sha256:e13ad8980c5831a3bf4eff0d4303e438c10d7d87945d72722d3e92550057aa06
+    image: headscale/headscale:0.29.8-debug@sha256:942e6abf4decda8ab7326c4666d89760084859ecbd5f18150b31f34b5a8e03e8
     restart: "no"
     security_opt:
       - no-new-privileges:true

@@ -1,4 +1,4 @@
-name: ${COMPOSE_PROJECT_PREFIX:-tx-bootstrap}-consumer
+name: ${COMPOSE_PROJECT_PREFIX:-tx-bootstrap-v06}-consumer
 
 # Consumer variant for TX_BOOTSTRAP_TUNNEL=1: no direct public endpoint. Its
 # public gateway sits on a private edge network and is reachable only through
@@ -10,6 +10,7 @@ include:
       - ../participant-vault.override.yml
       - ../participant-database.override.yml
       - ../participant-auth.override.yml
+      - ../participant-network.override.yml
       - compose.override.yml
       - ../../compose/participant.tailnet.override.yaml
       - tunnel.override.yml

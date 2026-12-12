@@ -90,9 +90,8 @@ jq -n --arg dsp "$PROVIDER_DSP" --arg did "$PROVIDER_DID" '{
   counterPartyAddress: $dsp,
   counterPartyId: $did
 }' > "$TMPDIR/dsp_version_request.json"
-curl -s -X POST "$CONSUMER_MGMT/v3/connectordiscovery/dspversionparams" \
+curl -s "${PORTAL_ADMIN_AUTH[@]}" -X POST "$CONSUMER_PORTAL/api/management/v3/connectordiscovery/dspversionparams" \
     -H "Content-Type: application/json" \
-    -H "X-Api-Key: $EDC_API_KEY" \
     -d @"$TMPDIR/dsp_version_request.json" > "$TMPDIR/dsp_version.json"
 PROTOCOL="$(jq -r '.protocol // empty' "$TMPDIR/dsp_version.json")"
 PROVIDER_DSP_ADDRESS="$(jq -r '.counterPartyAddress // empty' "$TMPDIR/dsp_version.json")"
@@ -171,10 +170,7 @@ client_response="$(curl -s "${PORTAL_ADMIN_AUTH[@]}" -X POST "$CONSUMER_PORTAL/a
     -d '{"name":"e2e-read-only","scopes":["federated-catalog:read","assets:read"],"expiresInDays":1}')"
 client_token="$(printf '%s' "$client_response" | jq -r '.token')"
 client_id="$(printf '%s' "$client_response" | jq -r '.client.id')"
-[ "$client_token" != "null" ] && [ -n "$client_token" ] || {
-    printf '%s\n' "$client_response"
-    fail "read-only API client was not created"
-}
+[ "$client_token" != "null" ] && [ -n "$client_token" ] || fail "read-only API client was not created"
 [ "$client_id" != "null" ] && [ -n "$client_id" ] || fail "read-only API client response did not contain its id"
 curl -fsS "$CONSUMER_API/api/federated-catalog/v1/datasets?limit=1" \
     -H "Authorization: Bearer $client_token" >/dev/null || fail "read-only API client cannot search the catalog"
@@ -344,9 +340,10 @@ curl -s "$CONSUMER_MGMT/v3/edrs/$TRANSFER_ID/dataaddress" \
 ENDPOINT="$(jq -r '.endpoint // .["edc:endpoint"] // .baseUrl // .["edc:baseUrl"]' "$TMPDIR/edr.json")"
 REFRESH_ENDPOINT="$(jq -r '.["tx-auth:refreshEndpoint"] // .refreshEndpoint' "$TMPDIR/edr.json")"
 AUTHORIZATION="$(jq -r '.authorization // .["edc:authorization"] // .authKey // .["edc:authKey"]' "$TMPDIR/edr.json")"
-[ "$ENDPOINT" != "null" ] && [ -n "$ENDPOINT" ] || { jq . "$TMPDIR/edr.json"; fail "missing EDR endpoint"; }
+# EDR responses contain bearer and refresh tokens. Keep them out of CI logs.
+[ "$ENDPOINT" != "null" ] && [ -n "$ENDPOINT" ] || fail "missing EDR endpoint"
 [ "$REFRESH_ENDPOINT" = "${ENDPOINT%/}" ] || fail "EDR refresh endpoint does not match its public data endpoint"
-[ "$AUTHORIZATION" != "null" ] && [ -n "$AUTHORIZATION" ] || { jq . "$TMPDIR/edr.json"; fail "missing EDR authorization"; }
+[ "$AUTHORIZATION" != "null" ] && [ -n "$AUTHORIZATION" ] || fail "missing EDR authorization"
 curl -sL "$ENDPOINT" -H "Authorization: $AUTHORIZATION" > "$TMPDIR/data.json"
 jq . "$TMPDIR/data.json" >/dev/null || { cat "$TMPDIR/data.json"; fail "data response is not JSON"; }
 curl -fsS "${PORTAL_ADMIN_AUTH[@]}" "$CONSUMER_PORTAL/api/portal/transfers/$TRANSFER_ID/preview" > "$TMPDIR/data_preview.json"
@@ -373,10 +370,7 @@ data_client_response="$(curl -fsS "${PORTAL_ADMIN_AUTH[@]}" -X POST \
     -H 'Content-Type: application/json' \
     -d '{"name":"e2e-data-proxy","scopes":["data:proxy"],"expiresInDays":1}')"
 data_client_token="$(printf '%s' "$data_client_response" | jq -r '.token')"
-[ "$data_client_token" != "null" ] && [ -n "$data_client_token" ] || {
-    printf '%s\n' "$data_client_response"
-    fail "data-proxy API client was not created"
-}
+[ "$data_client_token" != "null" ] && [ -n "$data_client_token" ] || fail "data-proxy API client was not created"
 curl -fsS "$CONSUMER_API/api/data/$TRANSFER_ID?mode=e2e-get" \
     -H "Authorization: Bearer $data_client_token" > "$TMPDIR/data_proxy_get.json"
 jq -e '
@@ -406,10 +400,8 @@ step "EDR refresh"
 curl -s -X POST "$CONSUMER_MGMT/v3/edrs/$TRANSFER_ID/refresh" \
     -H "X-Api-Key: $EDC_API_KEY" > "$TMPDIR/edr_refreshed.json"
 REFRESHED_AUTHORIZATION="$(jq -r '.authorization // .["edc:authorization"] // empty' "$TMPDIR/edr_refreshed.json")"
-[ -n "$REFRESHED_AUTHORIZATION" ] && [ "$REFRESHED_AUTHORIZATION" != "$AUTHORIZATION" ] || {
-    jq . "$TMPDIR/edr_refreshed.json"
+[ -n "$REFRESHED_AUTHORIZATION" ] && [ "$REFRESHED_AUTHORIZATION" != "$AUTHORIZATION" ] ||
     fail "EDR refresh did not issue a new access token"
-}
 curl -fsS "$ENDPOINT" -H "Authorization: $REFRESHED_AUTHORIZATION" | jq . >/dev/null ||
     fail "refreshed access token cannot read the data"
 ok "refreshed access token reads the data"

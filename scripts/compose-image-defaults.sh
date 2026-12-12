@@ -20,6 +20,8 @@ images=(
     OPERATOR_ONBOARDING_SERVICE_IMAGE=tx-bootstrap-operator-onboarding-service
     PARTICIPANT_INIT_IMAGE=tx-bootstrap-participant-init
     PARTICIPANT_PORTAL_BACKEND_IMAGE=tx-bootstrap-participant-portal-backend
+    EDC_CONTROLPLANE_IMAGE=tx-bootstrap-edc-controlplane
+    EDC_DATAPLANE_IMAGE=tx-bootstrap-edc-dataplane-base
     FEDERATED_CATALOG_IMAGE=tx-bootstrap-federated-catalog
 )
 

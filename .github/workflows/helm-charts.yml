@@ -64,6 +64,8 @@ jobs:
               ;;
             participant)
               grep -q "tx-bootstrap-participant-init:${app_version}" /tmp/participant-default.yaml
+              grep -q "tx-bootstrap-edc-controlplane:${app_version}" /tmp/participant-default.yaml
+              grep -q "tx-bootstrap-edc-dataplane-base:${app_version}" /tmp/participant-default.yaml
               grep -q "tx-bootstrap-federated-catalog:${app_version}" /tmp/participant-default.yaml
               grep -q "tx-bootstrap-participant-portal-backend:${app_version}" /tmp/participant-default.yaml
               ;;

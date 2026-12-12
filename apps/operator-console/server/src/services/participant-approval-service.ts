@@ -59,7 +59,7 @@ export function createParticipantApprovalService({
   const issuerServiceEndpoint = {
     id: `${issuerDid}#credential-service`,
     type: "IssuerService",
-    serviceEndpoint: `${issuerIssuanceUrl}/v1alpha/participants/${encodeURIComponent(
+    serviceEndpoint: `${issuerIssuanceUrl}/v1beta/participants/${encodeURIComponent(
       issuerContext,
     )}`,
   };
@@ -404,7 +404,7 @@ export function createParticipantApprovalService({
   }
 
   function issuerParticipantPath() {
-    return `/v1alpha/participants/${encodeURIComponent(issuerContext)}`;
+    return `/v1beta/participants/${encodeURIComponent(issuerContext)}`;
   }
 
   async function failedResponse(
@@ -557,7 +557,7 @@ export function createParticipantApprovalService({
     checks.push(
       await postIssuer(
         "issuer-holder-attestation",
-        `/v1alpha/participants/${encodedIssuerContext}/attestations`,
+        `/v1beta/participants/${encodedIssuerContext}/attestations`,
         {
           id: holderAttestationId,
           attestationType: "database",
@@ -568,7 +568,7 @@ export function createParticipantApprovalService({
     checks.push(
       await postIssuer(
         "issuer-policy-claims-attestation",
-        `/v1alpha/participants/${encodedIssuerContext}/attestations`,
+        `/v1beta/participants/${encodedIssuerContext}/attestations`,
         {
           id: policyClaimsAttestationId,
           attestationType: "database",
@@ -587,7 +587,7 @@ export function createParticipantApprovalService({
       checks.push(
         await upsertIssuer(
           `credential-definition-${definition.credentialType}`,
-          `/v1alpha/participants/${encodedIssuerContext}/credentialdefinitions`,
+          `/v1beta/participants/${encodedIssuerContext}/credentialdefinitions`,
           {
             id: definition.id,
             attestations: definition.attestations,
@@ -750,7 +750,7 @@ export function createParticipantApprovalService({
 
     try {
       const response = await fetchWithTimeout(
-        `${issuerIdentityUrl}/v1alpha/participants`,
+        `${issuerIdentityUrl}/v1beta/participants`,
         {
           method: "POST",
           headers: {

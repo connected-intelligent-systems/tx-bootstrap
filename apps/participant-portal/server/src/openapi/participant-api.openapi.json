@@ -10,8 +10,8 @@
     }
   },
   "externalDocs": {
-    "description": "Tractus-X EDC 0.13.0 control-plane API documentation",
-    "url": "https://eclipse-tractusx.github.io/tractusx-edc/openapi/control-plane-api/0.13.0/"
+    "description": "Tractus-X EDC 0.12.3 control-plane API documentation",
+    "url": "https://eclipse-tractusx.github.io/tractusx-edc/openapi/control-plane-api/0.12.3/"
   },
   "servers": [{ "url": "/", "description": "This participant" }],
   "tags": [
@@ -74,7 +74,6 @@
             }
           }
         },
-        "deprecated": true,
         "security": [{ "apiClientToken": [] }],
         "x-required-scope": "catalog:read"
       }
@@ -211,7 +210,6 @@
             }
           }
         },
-        "deprecated": true,
         "security": [{ "apiClientToken": [] }],
         "x-required-scope": "catalog:read"
       }
@@ -276,7 +274,6 @@
             }
           }
         },
-        "deprecated": true,
         "security": [{ "apiClientToken": [] }],
         "x-required-scope": "assets:read"
       }
@@ -341,7 +338,6 @@
             }
           }
         },
-        "deprecated": true,
         "security": [{ "apiClientToken": [] }],
         "x-required-scope": "assets:read"
       },
@@ -408,7 +404,6 @@
             }
           }
         },
-        "deprecated": true,
         "security": [{ "apiClientToken": [] }],
         "x-required-scope": "assets:write"
       }
@@ -481,7 +476,6 @@
             }
           }
         },
-        "deprecated": true,
         "security": [{ "apiClientToken": [] }],
         "x-required-scope": "assets:write"
       },
@@ -534,7 +528,6 @@
             }
           }
         },
-        "deprecated": true,
         "security": [{ "apiClientToken": [] }],
         "x-required-scope": "assets:write"
       }
@@ -601,7 +594,6 @@
             }
           }
         },
-        "deprecated": true,
         "security": [{ "apiClientToken": [] }],
         "x-required-scope": "policies:read"
       }
@@ -668,7 +660,6 @@
             }
           }
         },
-        "deprecated": true,
         "security": [{ "apiClientToken": [] }],
         "x-required-scope": "policies:read"
       },
@@ -735,7 +726,6 @@
             }
           }
         },
-        "deprecated": true,
         "security": [{ "apiClientToken": [] }],
         "x-required-scope": "policies:write"
       },
@@ -804,7 +794,6 @@
             }
           }
         },
-        "deprecated": true,
         "security": [{ "apiClientToken": [] }],
         "x-required-scope": "policies:write"
       }
@@ -879,7 +868,6 @@
             }
           }
         },
-        "deprecated": true,
         "security": [{ "apiClientToken": [] }],
         "x-required-scope": "policies:write"
       }
@@ -1278,7 +1266,6 @@
             }
           }
         },
-        "deprecated": true,
         "security": [{ "apiClientToken": [] }],
         "x-required-scope": "contract-definitions:read"
       }
@@ -1345,7 +1332,6 @@
             }
           }
         },
-        "deprecated": true,
         "security": [{ "apiClientToken": [] }],
         "x-required-scope": "contract-definitions:read"
       },
@@ -1403,7 +1389,6 @@
             }
           }
         },
-        "deprecated": true,
         "security": [{ "apiClientToken": [] }],
         "x-required-scope": "contract-definitions:write"
       }
@@ -1478,7 +1463,6 @@
             }
           }
         },
-        "deprecated": true,
         "security": [{ "apiClientToken": [] }],
         "x-required-scope": "contract-definitions:write"
       },
@@ -1535,7 +1519,6 @@
             }
           }
         },
-        "deprecated": true,
         "security": [{ "apiClientToken": [] }],
         "x-required-scope": "contract-definitions:write"
       }
@@ -1602,7 +1585,6 @@
             }
           }
         },
-        "deprecated": true,
         "security": [{ "apiClientToken": [] }],
         "x-required-scope": "contract-negotiations:read"
       }
@@ -1667,7 +1649,6 @@
             }
           }
         },
-        "deprecated": true,
         "security": [{ "apiClientToken": [] }],
         "x-required-scope": "contract-negotiations:read"
       }
@@ -1735,7 +1716,6 @@
             }
           }
         },
-        "deprecated": true,
         "security": [{ "apiClientToken": [] }],
         "x-required-scope": "contract-negotiations:write"
       }
@@ -1807,7 +1787,6 @@
             }
           }
         },
-        "deprecated": true,
         "security": [{ "apiClientToken": [] }],
         "x-required-scope": "contract-negotiations:write"
       }
@@ -1874,7 +1853,6 @@
             }
           }
         },
-        "deprecated": true,
         "security": [{ "apiClientToken": [] }],
         "x-required-scope": "contract-agreements:read"
       }
@@ -1939,7 +1917,6 @@
             }
           }
         },
-        "deprecated": true,
         "security": [{ "apiClientToken": [] }],
         "x-required-scope": "contract-agreements:read"
       }
@@ -2004,7 +1981,6 @@
             }
           }
         },
-        "deprecated": true,
         "security": [{ "apiClientToken": [] }],
         "x-required-scope": "contract-agreements:read"
       }
@@ -2231,7 +2207,6 @@
             }
           }
         },
-        "deprecated": true,
         "security": [{ "apiClientToken": [] }],
         "x-required-scope": "transfers:read"
       }
@@ -2296,7 +2271,6 @@
             }
           }
         },
-        "deprecated": true,
         "security": [{ "apiClientToken": [] }],
         "x-required-scope": "transfers:read"
       }
@@ -2364,7 +2338,6 @@
             }
           }
         },
-        "deprecated": true,
         "security": [{ "apiClientToken": [] }],
         "x-required-scope": "transfers:write"
       }
@@ -2445,7 +2418,6 @@
             }
           }
         },
-        "deprecated": true,
         "security": [{ "apiClientToken": [] }],
         "x-required-scope": "transfers:write"
       }
@@ -4170,10 +4142,10 @@
           "@type": "CatalogRequest",
           "counterPartyAddress": "http://provider-address",
           "counterPartyId": "providerId",
-          "protocol": "dataspace-protocol-http:2025-1",
+          "protocol": "dataspace-protocol-http",
           "additionalScopes": [
-            "org.eclipse.dspace.dcp.vc.type:SomeCredential:read",
-            "org.eclipse.dspace.dcp.vc.type:AnotherCredential:write"
+            "org.eclipse.edc.vc.type:SomeCredential:read",
+            "org.eclipse.edc.vc.type:AnotherCredential:write"
           ],
           "querySpec": {
             "offset": 0,
@@ -4242,7 +4214,7 @@
             "edc": "https://w3id.org/edc/v0.0.1/ns/",
             "dcat": "http://www.w3.org/ns/dcat#",
             "odrl": "http://www.w3.org/ns/odrl/2/",
-            "dspace": "https://w3id.org/dspace/2025/1/"
+            "dspace": "https://w3id.org/dspace/v0.8/"
           }
         }
       },
@@ -4317,7 +4289,7 @@
           "@id": "dataset-id",
           "counterPartyAddress": "http://counter-party-address",
           "counterPartyId": "counter-party-id",
-          "protocol": "dataspace-protocol-http:2025-1"
+          "protocol": "dataspace-protocol-http"
         }
       },
       "DatasetV3": {
@@ -4366,7 +4338,7 @@
             "edc": "https://w3id.org/edc/v0.0.1/ns/",
             "dcat": "http://www.w3.org/ns/dcat#",
             "odrl": "http://www.w3.org/ns/odrl/2/",
-            "dspace": "https://w3id.org/dspace/2025/1/"
+            "dspace": "https://w3id.org/dspace/v0.8/"
           }
         }
       },
@@ -4406,11 +4378,8 @@
           },
           "createdAt": { "type": "integer", "format": "int64" },
           "dataAddress": { "$ref": "#/components/schemas/DataAddress" },
-          "privateProperties": {
-            "type": "object",
-            "additionalProperties": true
-          },
-          "properties": { "type": "object", "additionalProperties": true }
+          "privateProperties": { "type": "object" },
+          "properties": { "type": "object" }
         },
         "example": {
           "@context": { "@vocab": "https://w3id.org/edc/v0.0.1/ns/" },
@@ -4450,11 +4419,8 @@
             "example": "https://w3id.org/edc/v0.0.1/ns/Asset"
           },
           "dataAddress": { "$ref": "#/components/schemas/DataAddress" },
-          "privateProperties": {
-            "type": "object",
-            "additionalProperties": true
-          },
-          "properties": { "type": "object", "additionalProperties": true }
+          "privateProperties": { "type": "object" },
+          "properties": { "type": "object" }
         },
         "example": {
           "@context": { "@vocab": "https://w3id.org/edc/v0.0.1/ns/" },
@@ -4468,23 +4434,15 @@
         }
       },
       "IdResponse": {
-        "required": ["@context", "@id", "@type", "createdAt"],
         "type": "object",
         "properties": {
-          "@context": {
-            "title": "ContextSchema",
-            "type": "array",
-            "items": { "type": "string" }
-          },
-          "@type": { "type": "string" },
           "@id": { "type": "string" },
-          "createdAt": { "type": "number" }
+          "createdAt": { "type": "integer", "format": "int64" }
         },
         "example": {
-          "createdAt": 0.8008281904610115,
-          "@type": "@type",
-          "@id": "@id",
-          "@context": ["@context", "@context"]
+          "@context": { "@vocab": "https://w3id.org/edc/v0.0.1/ns/" },
+          "@id": "id-value",
+          "createdAt": 1688465655
         }
       },
       "PolicyDefinitionOutputV3": {
@@ -4673,7 +4631,7 @@
           },
           "callbackAddresses": {
             "type": "array",
-            "items": { "$ref": "#/components/schemas/CallbackAddress_1" }
+            "items": { "$ref": "#/components/schemas/CallbackAddress" }
           },
           "contractAgreementId": { "type": "string" },
           "counterPartyAddress": { "type": "string" },
@@ -4688,7 +4646,7 @@
           "@type": "https://w3id.org/edc/v0.0.1/ns/ContractNegotiation",
           "@id": "negotiation-id",
           "type": "PROVIDER",
-          "protocol": "dataspace-protocol-http:2025-1",
+          "protocol": "dataspace-protocol-http",
           "counterPartyId": "counter-party-id",
           "counterPartyAddress": "http://counter/party/address",
           "state": "VERIFIED",
@@ -4717,7 +4675,7 @@
           },
           "callbackAddresses": {
             "type": "array",
-            "items": { "$ref": "#/components/schemas/CallbackAddress_1" }
+            "items": { "$ref": "#/components/schemas/CallbackAddress" }
           },
           "counterPartyAddress": { "type": "string" },
           "policy": { "$ref": "#/components/schemas/OfferV3" },
@@ -4727,7 +4685,7 @@
           "@context": { "@vocab": "https://w3id.org/edc/v0.0.1/ns/" },
           "@type": "https://w3id.org/edc/v0.0.1/ns/ContractRequest",
           "counterPartyAddress": "http://provider-address",
-          "protocol": "dataspace-protocol-http:2025-1",
+          "protocol": "dataspace-protocol-http",
           "policy": {
             "@context": "http://www.w3.org/ns/odrl.jsonld",
             "@type": "odrl:Offer",
@@ -4889,17 +4847,14 @@
           },
           "callbackAddresses": {
             "type": "array",
-            "items": { "$ref": "#/components/schemas/CallbackAddress_1" }
+            "items": { "$ref": "#/components/schemas/CallbackAddress" }
           },
           "contractAgreementId": { "type": "string" },
           "counterPartyAddress": { "type": "string" },
           "counterPartyId": { "type": "string" },
           "dataDestination": { "$ref": "#/components/schemas/DataAddress" },
           "errorDetail": { "type": "string" },
-          "privateProperties": {
-            "type": "object",
-            "additionalProperties": true
-          },
+          "privateProperties": { "type": "object" },
           "protocol": { "type": "string" },
           "state": { "type": "string" },
           "type": { "type": "string", "enum": ["CONSUMER", "PROVIDER"] }
@@ -4941,22 +4896,19 @@
           "assetId": { "type": "string", "deprecated": true },
           "callbackAddresses": {
             "type": "array",
-            "items": { "$ref": "#/components/schemas/CallbackAddress_1" }
+            "items": { "$ref": "#/components/schemas/CallbackAddress" }
           },
           "contractId": { "type": "string" },
           "counterPartyAddress": { "type": "string" },
           "dataDestination": { "$ref": "#/components/schemas/DataAddress" },
-          "privateProperties": {
-            "type": "object",
-            "additionalProperties": true
-          },
+          "privateProperties": { "type": "object" },
           "protocol": { "type": "string" },
           "transferType": { "type": "string" }
         },
         "example": {
           "@context": { "@vocab": "https://w3id.org/edc/v0.0.1/ns/" },
           "@type": "https://w3id.org/edc/v0.0.1/ns/TransferRequest",
-          "protocol": "dataspace-protocol-http:2025-1",
+          "protocol": "dataspace-protocol-http",
           "counterPartyAddress": "http://provider-address",
           "contractId": "contract-id",
           "transferType": "transferType",
@@ -4997,7 +4949,6 @@
           },
           "type": { "type": "string" }
         },
-        "additionalProperties": true,
         "example": {
           "@type": "https://w3id.org/edc/v0.0.1/ns/DataAddress",
           "type": "type"
@@ -5023,7 +4974,7 @@
           "operandRight": "some value"
         }
       },
-      "CallbackAddress_1": {
+      "CallbackAddress": {
         "type": "object",
         "properties": {
           "@type": {
@@ -5218,8 +5169,8 @@
   ],
   "x-upstream": {
     "distribution": "Tractus-X EDC",
-    "distributionVersion": "0.13.0",
-    "eclipseEdcManagementApiVersion": "3.1.6",
-    "openApi": "https://eclipse-tractusx.github.io/tractusx-edc/openapi/control-plane-api/0.13.0/control-plane.yaml"
+    "distributionVersion": "0.12.3",
+    "eclipseEdcManagementApiVersion": "3.1.4",
+    "openApi": "https://eclipse-tractusx.github.io/tractusx-edc/openapi/control-plane-api/0.12.3/control-plane.yaml"
   }
 }

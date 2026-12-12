@@ -12,7 +12,7 @@ if [ -f "$ENV_FILE" ]; then
     set +a
 fi
 
-PUBLIC_NETWORK="${TX_BOOTSTRAP_PUBLIC_NETWORK:-tx-bootstrap-public}"
+PUBLIC_NETWORK="${TX_BOOTSTRAP_PUBLIC_NETWORK:-tx-bootstrap-v06-public}"
 DOWN_ARGS=(down --remove-orphans)
 
 if [ "${1:-}" = "-v" ] || [ "${1:-}" = "--volumes" ]; then
@@ -25,7 +25,7 @@ source "$(dirname "${BASH_SOURCE[0]}")/compose-lib.sh"
 compose consumer --profile tunnel "${DOWN_ARGS[@]}"
 compose provider "${DOWN_ARGS[@]}"
 compose operator "${DOWN_ARGS[@]}"
-if tunnel_enabled || docker compose -p "${COMPOSE_PROJECT_PREFIX:-tx-bootstrap}-tunnel" ps -aq 2>/dev/null | grep -q .; then
+if tunnel_enabled || docker compose -p "${COMPOSE_PROJECT_PREFIX:-tx-bootstrap-v06}-tunnel" ps -aq 2>/dev/null | grep -q .; then
     compose tunnel "${DOWN_ARGS[@]}"
 fi
 compose infrastructure "${DOWN_ARGS[@]}"

@@ -4,7 +4,7 @@ identity:
   useHttpsDidWeb: false
 
 vault:
-  url: http://vault.tx-infra.svc.cluster.local:8200
+  url: http://vault.tx-infra:8200
   apiSecretPath: /v1/operator
   healthCheckPath: /v1/sys/health
 

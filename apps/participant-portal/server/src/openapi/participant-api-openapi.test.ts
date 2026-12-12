@@ -32,10 +32,13 @@ describe('participant API OpenAPI', () => {
   })
 
   it('records the pinned native EDC schema source', () => {
+    expect(participantApiOpenApi.paths['/api/management/v3/connectordiscovery/dspversionparams'].post.operationId).toBe(
+      'discoverDspVersionParamsV3',
+    )
     expect(participantApiOpenApi['x-upstream']).toMatchObject({
       distribution: 'Tractus-X EDC',
-      distributionVersion: '0.13.0',
-      eclipseEdcManagementApiVersion: '3.1.6',
+      distributionVersion: '0.12.3',
+      eclipseEdcManagementApiVersion: '3.1.4',
     })
   })
 })

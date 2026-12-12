@@ -105,7 +105,7 @@ identityHub:
     runAsGroup: 101
   image:
     repository: tractusx/identityhub
-    tag: 0.4.1
+    tag: 0.5.0
     digest: ""
     pullPolicy: IfNotPresent
   jtiValidation: true
@@ -138,8 +138,8 @@ controlPlane:
     runAsUser: 10100
     runAsGroup: 101
   image:
-    repository: tractusx/edc-controlplane-postgresql-hashicorp-vault
-    tag: 0.13.0
+    repository: ghcr.io/connected-intelligent-systems/tx-bootstrap-edc-controlplane
+    tag: ""
     digest: ""
     pullPolicy: IfNotPresent
   bdrsCacheValiditySeconds: 600
@@ -165,8 +165,8 @@ dataPlane:
     runAsUser: 10100
     runAsGroup: 101
   image:
-    repository: tractusx/edc-dataplane-hashicorp-vault
-    tag: 0.13.0
+    repository: ghcr.io/connected-intelligent-systems/tx-bootstrap-edc-dataplane-base
+    tag: ""
     digest: ""
     pullPolicy: IfNotPresent
   service:
@@ -263,8 +263,8 @@ publicGateway:
     runAsUser: 101
     runAsGroup: 101
   image:
-    repository: nginxinc/nginx-unprivileged
-    tag: 1.30.4-alpine3.24
+    repository: nginx/nginx-unprivileged
+    tag: 1.30.9-alpine3.24
     digest: ""
     pullPolicy: IfNotPresent
   service:
@@ -284,8 +284,8 @@ internalGateway:
     runAsUser: 101
     runAsGroup: 101
   image:
-    repository: nginxinc/nginx-unprivileged
-    tag: 1.30.4-alpine3.24
+    repository: nginx/nginx-unprivileged
+    tag: 1.30.9-alpine3.24
     digest: ""
     pullPolicy: IfNotPresent
   service:
@@ -317,8 +317,8 @@ tunnel:
     runAsGroup: 1000
   image:
     repository: tailscale/tailscale
-    tag: v1.104.4
-    digest: sha256:ed6480b33c6eb67c9cbd203ed42b9fb57e361986725b6856def71b7a3d9e276c
+    tag: v1.106.5
+    digest: sha256:9119cc18a8d35d208f30dab95072c4311516c05f2419bc58b6f380008d10b387
     pullPolicy: IfNotPresent
   # The participant's own TLS endpoint behind the operator's TLS-passthrough
   # ingress. It obtains a certificate for identity.participantPublicHost from
@@ -333,8 +333,8 @@ tunnel:
     maxConcurrentRequests: 64
     image:
       repository: traefik
-      tag: v3.7.17
-      digest: sha256:f4bb143d1135a579b630ed491e17ec50f6f7c9c6a30585ff3d385471d2a86f5a
+      tag: v3.7.22
+      digest: sha256:bf60d74737622fa3afae634d6d438eb3504befd8c31ea0d89728455e66f57cc2
       pullPolicy: IfNotPresent
     resources:
       requests:

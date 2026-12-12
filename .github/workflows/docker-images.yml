@@ -36,9 +36,17 @@ jobs:
           - image: federated-catalog
             context: apps/federated-catalog
             dockerfile: apps/federated-catalog/Dockerfile
+          - image: edc-controlplane
+            context: apps/edc-controlplane
+            dockerfile: apps/edc-controlplane/Dockerfile
+          - image: edc-dataplane-base
+            context: apps/edc-dataplane
+            dockerfile: apps/edc-dataplane/Dockerfile
+            target: base
           - image: edc-dataplane
             context: apps/edc-dataplane
             dockerfile: apps/edc-dataplane/Dockerfile
+            target: s3
 
     steps:
       - name: Check out repository
@@ -82,6 +90,7 @@ jobs:
         with:
           context: ${{ matrix.context }}
           file: ${{ matrix.dockerfile }}
+          target: ${{ matrix.target }}
           load: true
           push: false
           tags: tx-bootstrap-${{ matrix.image }}:scan
@@ -104,6 +113,7 @@ jobs:
         with:
           context: ${{ matrix.context }}
           file: ${{ matrix.dockerfile }}
+          target: ${{ matrix.target }}
           push: true
           tags: ${{ steps.metadata.outputs.tags }}
           labels: ${{ steps.metadata.outputs.labels }}

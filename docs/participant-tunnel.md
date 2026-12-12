@@ -46,26 +46,19 @@ The default key path is relative to the Compose project directory. The
 provides the full settings reference. For Kubernetes, use the
 [participant chart's tunnel settings](../deploy/helm/participant/README.md#operator-tunnel).
 
-For Compose, keep the `tailnet-state` and `tailnet-tls-acme` volumes across
-restarts and upgrades: they store the node identity and certificate. A lost node identity
-requires a new enrollment key. Certificates are obtained and renewed through
-the tunnel using ACME; set `TAILNET_ACME_EMAIL` for the contact address or
-`TAILNET_ACME_CA_SERVER` for another certificate authority.
+Keep the `tailnet-state` and `tailnet-tls-acme` volumes across Compose
+restarts. They store the node identity and certificate. A new node needs
+a fresh enrollment key.
 
-The first certificate is requested only after the operator's ingress routes
-your public host name to your node, which requires the operator's approval.
-Until then the TLS endpoint logs `Waiting until the operator's ingress routes
-<host> to this node` and reports healthy. To detect the route, the endpoint
-connects to its own public host name on port 443, so the participant needs
-outbound access to the operator's ingress. Once a certificate is stored, later
-restarts start immediately.
+The participant requests its first certificate after the operator approves
+the route. Until then the TLS service can report healthy while waiting.
+Allow outbound HTTPS to the public hostname. Set `TAILNET_ACME_EMAIL` for
+the contact address or `TAILNET_ACME_CA_SERVER` for a different authority.
 
-In Compose, the tunnel package therefore keeps only the role-scoped aliases
-(`<role>-did`, `<role>-public`) for the public gateway on the `public`
-network, so that the public host name resolves to the ingress there, and the
-tunnel sidecars reach the gateway as `<role>-public`. Set
-`TAILNET_FORWARD_HOST` to use another alias. Do not give any container on that
-network the public host name as an alias.
+On the Compose `public` network, the public hostname must resolve to the
+operator's ingress. Keep the gateway's role-scoped aliases (`<role>-did`
+and `<role>-public`). Set `TAILNET_FORWARD_HOST` to use another internal
+gateway alias.
 
 The portal, management APIs, Vault, and PostgreSQL remain private.
 
@@ -73,7 +66,7 @@ The portal, management APIs, Vault, and PostgreSQL remain private.
 
 The tunnel needs an externally managed Headscale server, a public ingress
 host, and the console's authenticated routing endpoint. The operator console's
-integration targets Headscale 0.29.7.
+integration targets Headscale 0.29.8.
 
 ### Headscale requirements
 
@@ -106,26 +99,9 @@ is a working example; it also permits the HTTP-only port used by local tests.
 
 ### Deploy
 
-Prepare a public host with TCP 80/443 and UDP 41641 reachable. Point the tunnel
-zone and its wildcard DNS record at the host. Set `TUNNEL_PUBLIC_ENDPOINT` to
-its public IPv4 address and UDP port so peers can connect directly.
-
-Copy [tunnel.env.example](../deploy/compose/tunnel.env.example) to `.env` in a
-deployment directory and set the Headscale URL, tunnel domain,
-and public endpoint. Store the ingress enrollment key at
-`secrets/ingress-authkey` with file mode 600. From that directory, run:
-
-```sh
-docker compose \
-  -f oci://ghcr.io/connected-intelligent-systems/tx-bootstrap-tunnel:VERSION \
-  up -d --wait
-```
-
-Replace `VERSION` with a published version. Keep the `tunnel-node-state`
-volume to preserve the ingress's enrollment. The
-[ingress manifest](../deploy/compose/tunnel.compose.yaml) lists all settings.
-
-Configure the operator console:
+Configure the console first. Inject the administrative `HEADSCALE_API_KEY`
+from your secret manager. For Kubernetes, see the
+[operator chart](../deploy/helm/operator/README.md#optional-tunnel-enrollment).
 
 ```dotenv
 HEADSCALE_ENABLED=true
@@ -133,30 +109,31 @@ HEADSCALE_URL=https://headscale.example.org
 HEADSCALE_PARTICIPANT_DOMAIN=tunnel.example.org
 ```
 
-Inject `HEADSCALE_API_KEY` from your secret manager into the console backend.
-Generate a separate random token of at least 32 characters. Set it as
-`HEADSCALE_ROUTING_API_KEY` on the console and `TUNNEL_ROUTING_API_KEY` on the
-ingress. The console also accepts `HEADSCALE_ROUTING_API_KEY_FILE`. Set
-`TUNNEL_ROUTING_API_URL` to
-`https://<console-host>/api/network/tunnel-routes`. This token only reads
-approved routes; never reuse an administrative API key.
+1. Generate a **separate** random routing token of at least 32 non-whitespace
+   characters. Set `HEADSCALE_ROUTING_API_KEY` on the console and
+   `TUNNEL_ROUTING_API_KEY` on the ingress to this value. Never give the
+   ingress the Headscale admin key.
+2. Prepare the public ingress host with TCP 80/443 and UDP 41641 reachable.
+   Point the tunnel zone and its wildcard DNS record to this host.
+3. Copy [tunnel.env.example](../deploy/compose/tunnel.env.example) to `.env`
+   in your deployment directory. Set the Headscale URL, tunnel domain,
+   public IPv4 address and UDP port. Set `TUNNEL_ROUTING_API_URL` to
+   `https://<console-host>/api/network/tunnel-routes`. The ingress must
+   reach this endpoint independently of the participant tunnel.
+4. Store the ingress enrollment key at `secrets/ingress-authkey` with mode 600. From the deployment directory run the following command, replacing
+   `VERSION` with a published version.
 
-The ingress refreshes routes every five seconds. Routes bind public hostnames
-to the addresses of nodes matched to verified enrollment keys; client-selected
-MagicDNS names cannot publish endpoints. Missing, ambiguous, expired, or
-revoked enrollments have no route. If the routing endpoint is unavailable or
-returns invalid configuration, the ingress blocks new connections until a
-valid response arrives. Existing TCP connections may finish during a router
-reload. Keep the console routing endpoint reachable independently of the
-participant tunnel. The console exempts this endpoint from its request rate
-limit; requests without the routing token are rejected. Plain HTTP requires `TUNNEL_ROUTING_ALLOW_INSECURE_HTTP=true`
-and is only intended for isolated local tests.
+```sh
+docker compose \
+  -f oci://ghcr.io/connected-intelligent-systems/tx-bootstrap-tunnel:VERSION \
+  up -d --wait
+```
 
-When upgrading an existing ingress, configure these routing settings before
-starting the new deployment. An ingress without a routing token cannot start.
-For Kubernetes, use the [operator chart settings](../deploy/helm/operator/README.md#optional-tunnel-enrollment).
-Keep the operator's issuer and onboarding endpoints publicly reachable through
-its own HTTPS ingress.
+Keep the `tunnel-node-state` volume to preserve enrollment. The
+[ingress](../deploy/compose/tunnel.compose.yaml) refreshes approved routes
+every five seconds. If the console is unreachable or returns invalid routes,
+the ingress blocks new connections until it receives valid routes. Keep
+the issuer and onboarding endpoints available through their own HTTPS ingress.
 
 ### Manage access
 
@@ -171,11 +148,9 @@ enrollment and issue a new one. Rejecting or
 tunnel revocation. Offline nodes are flagged as stale after 7 days by default; they
 are not automatically deleted just for being offline.
 
-If console startup or key creation is interrupted, reconciliation releases an
-abandoned `CREATING` reservation after at least one minute. It skips rows locked
-by an active creation and records an audit event. Issue a replacement using a
-new deployment ID; reconciliation never mints or retrieves a key. An unknown
-remote key may remain until its original expiry, but it has no approved route.
+If key creation is interrupted, reconciliation releases the abandoned
+reservation after at least a minute. Check the audit history and issue a
+replacement with a new deployment ID.
 
 ### Trust and certificates
 
@@ -190,16 +165,21 @@ onboarding many participants.
 
 ## Local tunnel mode
 
-The local demo can tunnel the consumer while the provider keeps its direct
-endpoint. Switching modes changes the consumer's DID: reset the demo first.
-**The reset deletes local demo data.**
+The local demo tunnels the consumer and leaves the provider directly
+reachable. Start with empty demo storage. Switching modes changes the
+consumer DID. If switching, [back up](local-deployment.md#back-up-local-volumes)
+and [reset the old demo](local-deployment.md#stop-or-reset) with its original
+settings first.
 
 ```sh
-deploy/local_compose/scripts/down.sh --volumes
-TX_BOOTSTRAP_TUNNEL=1 deploy/local_compose/scripts/up.sh
-TX_BOOTSTRAP_TUNNEL=1 deploy/local_compose/scripts/bootstrap.sh
-deploy/local_compose/scripts/e2e.sh
-TX_BOOTSTRAP_TUNNEL=1 deploy/local_compose/scripts/down.sh
+(
+  set -e
+  export TX_BOOTSTRAP_TUNNEL=1
+  deploy/local_compose/scripts/up.sh
+  deploy/local_compose/scripts/bootstrap.sh
+  deploy/local_compose/scripts/e2e.sh
+  deploy/local_compose/scripts/down.sh
+)
 ```
 
 Local mode uses HTTP and a throwaway Headscale without public DNS or real

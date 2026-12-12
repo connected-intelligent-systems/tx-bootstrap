@@ -1,4 +1,4 @@
-import { describe, it, expect, beforeEach } from "vitest";
+import { describe, it, expect } from "vitest";
 import type { IncomingHttpHeaders } from "node:http";
 import { createAuth, requireParticipant, headerValue } from "./auth.js";
 import { hashToken } from "@tx-bootstrap/core/server/utils/crypto.js";
@@ -100,11 +100,11 @@ describe("createAuth", () => {
       expect(() => auth.requireAdmin(request)).toThrow();
     });
 
-    it("should throw configuration error when API key not configured", () => {
+    it.each(["", "  "])("rejects a blank configured key (%j)", (apiKey) => {
       const config = {
         adminAuth: {
           mode: "api-key",
-          apiKey: "",
+          apiKey,
           header: "x-forwarded-user",
           allowedUsers: new Set<string>(),
         },
@@ -218,58 +218,29 @@ describe("createAuth", () => {
   });
 
   describe("eventActor", () => {
-    let config: Config;
-
-    beforeEach(() => {
-      config = {
+    it.each([
+      ["api-key", "api-key"],
+      ["network", "operator"],
+      ["none", "operator"],
+      ["forwarded-header", "alice@example.com"],
+      ["forwarded", "alice@example.com"],
+    ])("records the configured identity in %s mode", (mode, expected) => {
+      const auth = createAuth({
         adminAuth: {
-          mode: "network",
-          apiKey: "",
+          mode,
+          apiKey: "test-api-key",
           header: "x-forwarded-user",
-          allowedUsers: new Set<string>(),
+          allowedUsers: new Set(["alice@example.com"]),
         },
-      } as Partial<Config> as Config;
-    });
-
-    it("should return forwarded user when present", () => {
-      const auth = createAuth(config);
+      });
       const request = {
         headers: {
           "x-forwarded-user": "alice@example.com",
+          "x-api-key": "test-api-key",
         },
-      } as MockRequest;
-
-      expect(auth.eventActor(request)).toBe("alice@example.com");
-    });
-
-    it('should return "api-key" when x-api-key header present', () => {
-      const auth = createAuth(config);
-      const request = {
-        headers: {
-          "x-api-key": "some-key",
-        },
-      } as MockRequest;
-
-      expect(auth.eventActor(request)).toBe("api-key");
-    });
-
-    it('should return "operator" when no auth headers present', () => {
-      const auth = createAuth(config);
-      const request = { headers: {} } as MockRequest;
-
-      expect(auth.eventActor(request)).toBe("operator");
-    });
-
-    it("should prefer forwarded user over api-key", () => {
-      const auth = createAuth(config);
-      const request = {
-        headers: {
-          "x-forwarded-user": "alice@example.com",
-          "x-api-key": "some-key",
-        },
-      } as MockRequest;
-
-      expect(auth.eventActor(request)).toBe("alice@example.com");
+      };
+      auth.requireAdmin(request);
+      expect(auth.eventActor(request)).toBe(expected);
     });
   });
 });

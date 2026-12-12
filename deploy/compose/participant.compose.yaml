@@ -45,7 +45,7 @@ x-gateway-runtime: &gateway-runtime
 services:
   identityhub:
     <<: *java-runtime
-    image: tractusx/identityhub:${IDENTITYHUB_TAG:-0.4.1}
+    image: tractusx/identityhub:${IDENTITYHUB_TAG:-0.5.0}
     configs:
       - source: ih-logging
         target: /app/logging.properties
@@ -125,7 +125,11 @@ services:
       retries: 30
       start_period: 30s
     networks:
-      backend: {}
+      # On shared networks "identityhub" can refer to either participant.
+      # Use the same role-specific name for initialization and runtime calls.
+      backend:
+        aliases:
+          - ${PARTICIPANT_ROLE:?PARTICIPANT_ROLE must be set}-identityhub
       egress: {}
       internal:
         aliases:
@@ -146,8 +150,8 @@ services:
       IDENTITYHUB_API_KEY: ${IDENTITYHUB_API_KEY:-}
       IDENTITYHUB_SUPERUSER_API_KEY_ALIAS: ${IDENTITYHUB_SUPERUSER_API_KEY_ALIAS:-super-user-apikey}
       VAULT_TOKEN: "${VAULT_TOKEN:?VAULT_TOKEN must be set}"
-      IDENTITYHUB_IDENTITY_URL: "http://identityhub:8082/api/identity"
-      IDENTITYHUB_HEALTH_URL: "http://identityhub:8081/api/check/readiness"
+      IDENTITYHUB_IDENTITY_URL: "http://${PARTICIPANT_ROLE:?PARTICIPANT_ROLE must be set}-identityhub:8082/api/identity"
+      IDENTITYHUB_HEALTH_URL: "http://${PARTICIPANT_ROLE:?PARTICIPANT_ROLE must be set}-identityhub:8081/api/check/readiness"
       VAULT_ADDR: "${VAULT_URL:?VAULT_URL must be set}"
       VAULT_SECRET_PATH: "/v1/secret"
       PARTICIPANT_INIT_MARKER_ALIAS: "${PARTICIPANT_INIT_MARKER_ALIAS:-}"
@@ -162,7 +166,7 @@ services:
 
   controlplane:
     <<: *java-runtime
-    image: tractusx/edc-controlplane-postgresql-hashicorp-vault:${TRACTUSX_EDC_TAG:-0.13.0}
+    image: ${EDC_CONTROLPLANE_IMAGE:?EDC_CONTROLPLANE_IMAGE must be set to a versioned tag or digest}
     configs:
       - source: edc-logging
         target: /app/logging.properties
@@ -177,27 +181,29 @@ services:
       EDC_IAM_ISSUER_ID: "did:web:${PARTICIPANT_DID_HOST:?PARTICIPANT_DID_HOST must be set}:${PARTICIPANT_BPN:?PARTICIPANT_BPN must be set}"
       EDC_IAM_DID_WEB_USE_HTTPS: "${USE_HTTPS_DID_WEB:-true}"
       EDC_IAM_CREDENTIAL_REVOCATION_MIMETYPE: "application/json"
-      EDC_IAM_STS_OAUTH_TOKEN_URL: "http://identityhub:8087/api/sts/token"
+      EDC_IAM_STS_OAUTH_TOKEN_URL: "http://${PARTICIPANT_ROLE:?PARTICIPANT_ROLE must be set}-identityhub:8087/api/sts/token"
       EDC_IAM_STS_OAUTH_CLIENT_ID: "did:web:${PARTICIPANT_DID_HOST:?PARTICIPANT_DID_HOST must be set}:${PARTICIPANT_BPN:?PARTICIPANT_BPN must be set}"
       EDC_IAM_STS_OAUTH_CLIENT_SECRET_ALIAS: "sts-oauth-client-secret"
-      TX_EDC_IAM_DCP_CREDENTIALSERVICE_URL: "http://identityhub:8083/api/credentials/v1/participants/${PARTICIPANT_BPN:?PARTICIPANT_BPN must be set}"
-      TX_EDC_IAM_DCP_DEFAULT_SCOPES_MEMBERSHIP_ALIAS: "org.eclipse.tractusx.vc.type"
-      TX_EDC_IAM_DCP_DEFAULT_SCOPES_MEMBERSHIP_TYPE: "MembershipCredential"
-      TX_EDC_IAM_DCP_DEFAULT_SCOPES_MEMBERSHIP_OPERATION: "read"
-      TX_EDC_IAM_DCP_DEFAULT_SCOPES_DATAEXCHANGE_ALIAS: "org.eclipse.tractusx.vc.type"
-      TX_EDC_IAM_DCP_DEFAULT_SCOPES_DATAEXCHANGE_TYPE: "DataExchangeGovernanceCredential"
-      TX_EDC_IAM_DCP_DEFAULT_SCOPES_DATAEXCHANGE_OPERATION: "read"
+      TX_EDC_IAM_IATP_CREDENTIALSERVICE_URL: "http://${PARTICIPANT_ROLE:?PARTICIPANT_ROLE must be set}-identityhub:8083/api/credentials/v1/participants/${PARTICIPANT_BPN:?PARTICIPANT_BPN must be set}"
+      TX_EDC_IAM_IATP_DEFAULT_SCOPES_MEMBERSHIP_ALIAS: "org.eclipse.tractusx.vc.type"
+      TX_EDC_IAM_IATP_DEFAULT_SCOPES_MEMBERSHIP_TYPE: "MembershipCredential"
+      TX_EDC_IAM_IATP_DEFAULT_SCOPES_MEMBERSHIP_OPERATION: "read"
+      TX_EDC_IAM_IATP_DEFAULT_SCOPES_DATAEXCHANGE_ALIAS: "org.eclipse.tractusx.vc.type"
+      TX_EDC_IAM_IATP_DEFAULT_SCOPES_DATAEXCHANGE_TYPE: "DataExchangeGovernanceCredential"
+      TX_EDC_IAM_IATP_DEFAULT_SCOPES_DATAEXCHANGE_OPERATION: "read"
       EDC_DSP_CALLBACK_ADDRESS: "${PUBLIC_DSP_CALLBACK_ADDRESS:-https://${PARTICIPANT_PUBLIC_HOST:?PARTICIPANT_PUBLIC_HOST must be set}/api/v1/dsp}"
-      TX_EDC_IAM_DCP_BDRS_SERVER_URL: "${BDRS_SERVER_URL:?BDRS_SERVER_URL must be set}"
-      TX_EDC_IAM_DCP_BDRS_CACHE_VALIDITY: "600"
+      TX_EDC_IAM_IATP_BDRS_SERVER_URL: "${BDRS_SERVER_URL:?BDRS_SERVER_URL must be set}"
+      TX_EDC_IAM_IATP_BDRS_CACHE_VALIDITY: "600"
       TX_EDC_DID_SERVICE_SELF_REGISTRATION_ENABLED: "false"
-      "EDC_IAM_TRUSTEDISSUER_0-ISSUER_ID": "did:web:${ISSUER_DID_HOST:?ISSUER_DID_HOST must be set}:${BPN_ISSUER:?BPN_ISSUER must be set}"
-      "EDC_IAM_TRUSTEDISSUER_0-ISSUER_SUPPORTEDTYPES": '["MembershipCredential","FrameworkCredential","BpnCredential","DataExchangeGovernanceCredential","DismantlerCredential"]'
+      "EDC_IAM_TRUSTED-ISSUER_0-ISSUER_ID": "did:web:${ISSUER_DID_HOST:?ISSUER_DID_HOST must be set}:${BPN_ISSUER:?BPN_ISSUER must be set}"
+      "EDC_IAM_TRUSTED-ISSUER_0-ISSUER_SUPPORTEDTYPES": '["MembershipCredential","FrameworkCredential","BpnCredential","DataExchangeGovernanceCredential","DismantlerCredential"]'
       WEB_HTTP_PORT: "8080"
       WEB_HTTP_PATH: "/api"
       WEB_HTTP_MANAGEMENT_PORT: "8081"
       WEB_HTTP_MANAGEMENT_PATH: "/management"
       WEB_HTTP_MANAGEMENT_AUTH_KEY: "${EDC_API_KEY:?EDC_API_KEY must be set}"
+      WEB_HTTP_CATALOG_PORT: "8082"
+      WEB_HTTP_CATALOG_PATH: "/catalog"
       WEB_HTTP_CONTROL_PORT: "8083"
       WEB_HTTP_CONTROL_PATH: "/control"
       WEB_HTTP_PROTOCOL_PORT: "8084"
@@ -234,19 +240,19 @@ services:
 
   dataplane:
     <<: *java-runtime
-    image: ${EDC_DATAPLANE_IMAGE:-tractusx/edc-dataplane-hashicorp-vault:${TRACTUSX_EDC_TAG:-0.13.0}}
+    image: ${EDC_DATAPLANE_IMAGE:?EDC_DATAPLANE_IMAGE must be set to a versioned tag or digest}
     configs:
       - source: opentelemetry
         target: /app/opentelemetry.properties
     environment:
       <<: *java-env
       EDC_HOSTNAME: "dataplane"
-      EDC_PARTICIPANT_ID: "did:web:${PARTICIPANT_DID_HOST:?PARTICIPANT_DID_HOST must be set}:${PARTICIPANT_BPN:?PARTICIPANT_BPN must be set}"
+      EDC_PARTICIPANT_ID: "${PARTICIPANT_BPN:?PARTICIPANT_BPN must be set}"
       EDC_PARTICIPANT_CONTEXT_ID: "${PARTICIPANT_CONTEXT_ID:?PARTICIPANT_CONTEXT_ID must be set}"
       EDC_IAM_ISSUER_ID: "did:web:${PARTICIPANT_DID_HOST:?PARTICIPANT_DID_HOST must be set}:${PARTICIPANT_BPN:?PARTICIPANT_BPN must be set}"
       EDC_IAM_DID_WEB_USE_HTTPS: "${USE_HTTPS_DID_WEB:-true}"
       EDC_IAM_CREDENTIAL_REVOCATION_MIMETYPE: "application/json"
-      EDC_IAM_STS_OAUTH_TOKEN_URL: "http://identityhub:8087/api/sts/token"
+      EDC_IAM_STS_OAUTH_TOKEN_URL: "http://${PARTICIPANT_ROLE:?PARTICIPANT_ROLE must be set}-identityhub:8087/api/sts/token"
       EDC_IAM_STS_OAUTH_CLIENT_ID: "did:web:${PARTICIPANT_DID_HOST:?PARTICIPANT_DID_HOST must be set}:${PARTICIPANT_BPN:?PARTICIPANT_BPN must be set}"
       EDC_IAM_STS_OAUTH_CLIENT_SECRET_ALIAS: "sts-oauth-client-secret"
       WEB_HTTP_PORT: "8080"
@@ -272,11 +278,13 @@ services:
       EDC_VAULT_HASHICORP_URL: "${VAULT_URL:?VAULT_URL must be set}"
       EDC_VAULT_HASHICORP_TOKEN: "${VAULT_TOKEN:?VAULT_TOKEN must be set}"
       EDC_VAULT_HASHICORP_API_SECRET_PATH: "/v1/secret"
+    # Generic readiness can pass while the selector's availability check
+    # returns 404. The selector then refuses new transfers.
     healthcheck:
       test:
         [
           "CMD-SHELL",
-          "wget -q --spider http://localhost:8080/api/check/readiness || exit 1",
+          "wget -q --spider http://localhost:8080/api/check/readiness && wget -O /dev/null http://localhost:8083/api/dataplane/control/v1/dataflows/check || exit 1",
         ]
       interval: 10s
       timeout: 5s
@@ -377,7 +385,7 @@ services:
       ONBOARDING_DID: "${ONBOARDING_DID:-did:web:${PARTICIPANT_DID_HOST:?PARTICIPANT_DID_HOST must be set}:${PARTICIPANT_BPN:?PARTICIPANT_BPN must be set}}"
       ONBOARDING_DSP_ENDPOINT: "${ONBOARDING_DSP_ENDPOINT:-${PUBLIC_DSP_CALLBACK_ADDRESS:-https://${PARTICIPANT_PUBLIC_HOST:?PARTICIPANT_PUBLIC_HOST must be set}/api/v1/dsp}}"
       ONBOARDING_CREDENTIAL_SERVICE_ENDPOINT: "${ONBOARDING_CREDENTIAL_SERVICE_ENDPOINT:-https://${PARTICIPANT_PUBLIC_HOST:?PARTICIPANT_PUBLIC_HOST must be set}/api/credentials}"
-      IDENTITYHUB_IDENTITY_API_URL: "http://identityhub:8082/api/identity"
+      IDENTITYHUB_IDENTITY_API_URL: "http://${PARTICIPANT_ROLE:?PARTICIPANT_ROLE must be set}-identityhub:8082/api/identity"
       IDENTITYHUB_PARTICIPANT_CONTEXT_ID: "${IDENTITYHUB_PARTICIPANT_CONTEXT_ID:-${PARTICIPANT_BPN:?PARTICIPANT_BPN must be set}}"
       IDENTITYHUB_API_KEY: "${IDENTITYHUB_API_KEY:-}"
       IDENTITYHUB_VAULT_URL: "${VAULT_URL:?VAULT_URL must be set}"
@@ -419,7 +427,7 @@ services:
 
   public-gateway:
     <<: *gateway-runtime
-    image: nginxinc/nginx-unprivileged:1.30.4-alpine3.24
+    image: nginx/nginx-unprivileged:1.30.9-alpine3.24
     configs:
       - source: nginx-participant-public
         target: /etc/nginx/conf.d/default.conf
@@ -454,7 +462,7 @@ services:
 
   internal-gateway:
     <<: *gateway-runtime
-    image: nginxinc/nginx-unprivileged:1.30.4-alpine3.24
+    image: nginx/nginx-unprivileged:1.30.9-alpine3.24
     configs:
       - source: nginx-participant-internal
         target: /etc/nginx/conf.d/default.conf

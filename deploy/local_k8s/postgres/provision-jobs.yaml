@@ -22,7 +22,7 @@ spec:
           type: RuntimeDefault
       containers:
         - name: provisioner
-          image: postgres:16-alpine
+          image: postgres:16.16-alpine
           imagePullPolicy: IfNotPresent
           command: [/opt/tx-bootstrap/database/operator-provision.sh]
           securityContext:
@@ -37,7 +37,7 @@ spec:
                 name: DATABASE_PROVISION_ROOT,
                 value: /opt/tx-bootstrap/database,
               }
-            - { name: PGHOST, value: tx-postgres-rw.tx-infra.svc.cluster.local }
+            - { name: PGHOST, value: tx-postgres-rw }
             - { name: PGPORT, value: "5432" }
             - { name: PGDATABASE, value: postgres }
             - { name: PGSSLMODE, value: disable }
@@ -99,7 +99,7 @@ spec:
           type: RuntimeDefault
       containers:
         - name: provisioner
-          image: postgres:16-alpine
+          image: postgres:16.16-alpine
           imagePullPolicy: IfNotPresent
           command: [/opt/tx-bootstrap/database/participant-provision.sh]
           securityContext:
@@ -114,7 +114,7 @@ spec:
                 name: DATABASE_PROVISION_ROOT,
                 value: /opt/tx-bootstrap/database,
               }
-            - { name: PGHOST, value: tx-postgres-rw.tx-infra.svc.cluster.local }
+            - { name: PGHOST, value: tx-postgres-rw }
             - { name: PGPORT, value: "5432" }
             - { name: PGDATABASE, value: postgres }
             - { name: PGSSLMODE, value: disable }
@@ -193,7 +193,7 @@ spec:
           type: RuntimeDefault
       containers:
         - name: provisioner
-          image: postgres:16-alpine
+          image: postgres:16.16-alpine
           imagePullPolicy: IfNotPresent
           command: [/opt/tx-bootstrap/database/participant-provision.sh]
           securityContext:
@@ -208,7 +208,7 @@ spec:
                 name: DATABASE_PROVISION_ROOT,
                 value: /opt/tx-bootstrap/database,
               }
-            - { name: PGHOST, value: tx-postgres-rw.tx-infra.svc.cluster.local }
+            - { name: PGHOST, value: tx-postgres-rw }
             - { name: PGPORT, value: "5432" }
             - { name: PGDATABASE, value: postgres }
             - { name: PGSSLMODE, value: disable }

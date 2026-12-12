@@ -31,4 +31,7 @@ docker build \
     --file "$ROOT/apps/federated-catalog/Dockerfile" \
     "$ROOT/apps/federated-catalog"
 
+docker build --tag tx-bootstrap-edc-controlplane:local "$ROOT/apps/edc-controlplane"
+docker build --target base --tag tx-bootstrap-edc-dataplane-base:local "$ROOT/apps/edc-dataplane"
+
 echo "Local Kubernetes application images are built."
