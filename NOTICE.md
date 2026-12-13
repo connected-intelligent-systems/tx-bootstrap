@@ -33,5 +33,5 @@ The adapted description retains the upstream Apache-2.0 license.
 
 ## Earlier distributions
 
-These credits and accompanying license texts also apply to the corresponding
-components in tx-bootstrap 0.6.0. Keep them with copies of that release.
+The credits and license texts for components also present in tx-bootstrap
+0.6.0 supplement that release. Keep them with copies of that release.

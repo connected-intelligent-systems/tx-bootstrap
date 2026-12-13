@@ -10,7 +10,7 @@ All tx-bootstrap releases through 0.5.4 are deprecated.
 | ------------------- | ----------------------------------- | ------------------- |
 | 0.1.0 through 0.4.1 | 0.12.1                              | Isolate and replace |
 | 0.5.0 through 0.5.4 | 0.13.0                              | Isolate and replace |
-| 0.6.0 and 0.6.1     | 0.12.3                              | Keep 0.6 storage    |
+| 0.6.0 and 0.7.0     | 0.12.3                              | Keep 0.6 storage    |
 
 The [Tractus-X advisory](https://www.eclipse.org/lists/tractusx-dev/msg00787.html)
 recommends [0.12.3](https://github.com/eclipse-tractusx/tractusx-edc/releases/tag/0.12.3).
@@ -20,7 +20,7 @@ If you override images, check the deployed versions and digests.
 ## Replace an affected deployment
 
 **Releases through 0.5.4 require a fresh installation.** There is no supported
-migration from those releases. Skip these steps for a 0.6.0 to 0.6.1 update.
+migration from those releases. Skip these steps for a 0.6.0 to 0.7.0 update.
 Never point EDC 0.12.3 at a 0.13.0 connector database.
 
 1. Isolate the old connectors and pause exchanges. Preserve logs, agreements
@@ -28,7 +28,7 @@ Never point EDC 0.12.3 at a 0.13.0 connector database.
 2. Stop writes. Back up databases, Vault, configuration, keys, catalogs and
    tunnel state together. Encrypt the backups, protect recovery material
    separately and verify a restore offline.
-3. Start with the 0.6.1 configuration, empty databases, new Vault mounts,
+3. Start with the 0.7.0 configuration, empty databases, new Vault mounts,
    credentials and persistent volumes. Keep old data offline. Follow the
    [Compose](local-deployment.md#replace-an-older-installation),
    [Rancher Desktop](../deploy/local_k8s/README.md#replace-an-older-installation)

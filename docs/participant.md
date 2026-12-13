@@ -21,8 +21,9 @@ when replacing a release through 0.5.4. **Do not attach an EDC 0.13.0 database t
 ### Connector images
 
 Use matching tx-bootstrap images. Local scripts build them automatically.
-For source Compose, set both variables below. Helm uses the chart version
-by default.
+For other deployments, [build your images](../deploy/README.md#build-application-images)
+and use the generated Compose environment file or Helm values. These settings
+select the connector images.
 
 | Compose variable         | Helm setting         | Image                                                                                       |
 | ------------------------ | -------------------- | ------------------------------------------------------------------------------------------- |

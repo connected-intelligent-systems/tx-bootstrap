@@ -3,7 +3,8 @@ FROM tractusx/edc-controlplane-postgresql-hashicorp-vault:0.12.3@sha256:ba290738
 
 # 0.12.3 validates usage periods but does not enforce them. Backport just the
 # seven policy classes from eclipse-tractusx/tractusx-edc#2668 (EDC 0.15.1).
-FROM eclipse-temurin:25-jdk AS compiler
+# Compile portable Java bytecode on the native builder, including for cross-builds.
+FROM --platform=$BUILDPLATFORM eclipse-temurin:25-jdk AS compiler
 WORKDIR /build
 COPY --from=upstream /app/edc-runtime.jar .
 ADD --checksum=sha256:b9aac6ee9c8b8bdb2594b117009a0a41a7713d9699719dba2b876789476457a3 https://codeload.github.com/eclipse-tractusx/tractusx-edc/tar.gz/0cc3ef8ad51ed0b5949a1f6f510450ce5d5240a4 /tmp/policy.tar.gz

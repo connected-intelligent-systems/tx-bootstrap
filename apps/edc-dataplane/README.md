@@ -13,7 +13,8 @@ docker build -t tx-bootstrap-edc-dataplane:local -f apps/edc-dataplane/Dockerfil
 ```
 
 The S3 build runs compatibility checks against the packaged runtime. CI
-publishes both images with the stack's release and development versions.
+builds and scans both variants. Use `./build-images.sh --s3` from the repository
+root to select the extension for your deployment.
 
 See [S3 HTTP-pull](../../docs/s3-http-pull.md) for image selection, storage
 credentials, and the supported transfer mode.

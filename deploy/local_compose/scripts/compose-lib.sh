@@ -25,7 +25,7 @@ fi
 check_local_storage() {
     # Check before Compose can start PostgreSQL or change a previous installation.
     if [ -n "${TRACTUSX_EDC_TAG:-}" ]; then
-        echo "Legacy EDC settings detected. Start with the 0.6 local.env.example and a fresh project." >&2
+        echo "Legacy EDC settings detected. Start with the current local.env.example and a fresh project." >&2
         exit 1
     fi
     local prefix="${COMPOSE_PROJECT_PREFIX:-tx-bootstrap-v06}" volumes layout volume postgres_volume
@@ -34,7 +34,7 @@ check_local_storage() {
     if grep -Fxq -- "$postgres_volume" <<<"$volumes"; then
         layout="$(docker volume inspect --format '{{if .Labels}}{{index .Labels "org.tractusx.tx-bootstrap.storage"}}{{end}}' "$postgres_volume")"
         if [ "$layout" != "0.6" ]; then
-            echo "Refusing to reuse $postgres_volume. Choose a fresh 0.6 project prefix. See docs/local-deployment.md." >&2
+            echo "Refusing to reuse $postgres_volume. Choose a fresh project prefix. See docs/local-deployment.md." >&2
             exit 1
         fi
     else
@@ -42,7 +42,7 @@ check_local_storage() {
         while IFS= read -r volume; do
             case "$volume" in
                 "$prefix"-operator_*|"$prefix"-provider_*|"$prefix"-consumer_*|"$prefix"-tunnel_*)
-                    echo "Refusing to pair $volume with a new database. Choose a fresh 0.6 project prefix. See docs/local-deployment.md." >&2
+                    echo "Refusing to pair $volume with a new database. Choose a fresh project prefix. See docs/local-deployment.md." >&2
                     exit 1
                     ;;
             esac

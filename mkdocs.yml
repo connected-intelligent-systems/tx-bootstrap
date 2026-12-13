@@ -57,7 +57,7 @@ nav:
       - Editing the documentation: documentation.md
   - Releases:
       - Versioning and releases: versioning.md
-      - "0.6.1": releases/0.6.1.md
+      - "0.7.0": releases/0.7.0.md
       - "0.6.0": releases/0.6.0.md
       - "0.5.4": releases/0.5.4.md
       - "0.5.3": releases/0.5.3.md

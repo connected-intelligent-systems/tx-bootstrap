@@ -4,7 +4,7 @@ Build a Tractus-X-style dataspace with operator services, participant
 connectors, and web portals. tx-bootstrap provides a complete local demo and
 reusable deployment packages for development and research.
 
-> You can keep existing 0.6.0 storage for [0.6.1](releases/0.6.1.md).
+> You can keep existing 0.6.0 storage for [0.7.0](releases/0.7.0.md).
 > [Releases through 0.5.4](security.md#connector-versions) require a fresh installation.
 
 ## Start here
@@ -13,6 +13,10 @@ The [Local Compose guide](local-deployment.md) starts an operator, a provider,
 and a consumer, then verifies a data exchange. It is the quickest way to try
 the project. Use [Local Kubernetes](../deploy/local_k8s/README.md) to run the
 same roles on Rancher Desktop.
+
+For other environments, [build your application images](../deploy/README.md#build-application-images)
+from the same checkout as the deployment files. From 0.7.0 onward the
+project publishes Compose manifests and Helm charts without runtime images.
 
 ## How it fits together
 

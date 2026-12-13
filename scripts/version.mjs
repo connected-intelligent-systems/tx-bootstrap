@@ -42,16 +42,6 @@ const firstPartyValuesFiles = [
   "deploy/helm/operator/values.yaml",
   "deploy/helm/participant/values.yaml",
 ];
-const firstPartyRepositories = [
-  "ghcr.io/connected-intelligent-systems/tx-bootstrap-operator-console",
-  "ghcr.io/connected-intelligent-systems/tx-bootstrap-operator-onboarding-service",
-  "ghcr.io/connected-intelligent-systems/tx-bootstrap-participant-init",
-  "ghcr.io/connected-intelligent-systems/tx-bootstrap-participant-portal-backend",
-  "ghcr.io/connected-intelligent-systems/tx-bootstrap-edc-controlplane",
-  "ghcr.io/connected-intelligent-systems/tx-bootstrap-edc-dataplane-base",
-  "ghcr.io/connected-intelligent-systems/tx-bootstrap-federated-catalog",
-  "ghcr.io/connected-intelligent-systems/tx-bootstrap-edc-dataplane",
-];
 
 function path(relativePath) {
   return resolve(repoRoot, relativePath);
@@ -160,21 +150,12 @@ function updateChart(contents, version, chartFile) {
   return updated;
 }
 
-function escapeRegExp(value) {
-  return value.replace(/[.*+?^${}()|[\]\\]/g, "\\$&");
-}
-
 function updateFirstPartyImageDefaults(contents) {
-  let updated = contents;
-  for (const repository of firstPartyRepositories) {
-    const imagePattern = new RegExp(
-      `(repository:\\s*${escapeRegExp(repository)}\\s*\\n\\s*tag:)\\s*[^\\n]+`,
-    );
-    if (imagePattern.test(updated)) {
-      updated = updated.replace(imagePattern, '$1 ""');
-    }
-  }
-  return updated;
+  // Local image tags default to the chart's appVersion.
+  return contents.replace(
+    /(repository: localhost\/tx-bootstrap-[\w-]+\n +tag:) [^\n]+/g,
+    '$1 ""',
+  );
 }
 
 function expectedFiles(version) {

@@ -7,7 +7,8 @@ COPY licenses/ /usr/share/doc/tx-bootstrap/licenses/
 USER docker
 
 # Compile and check the optional extension against the exact runtime we ship.
-FROM eclipse-temurin:25-jdk AS compiler
+# Compile portable Java bytecode on the native builder, including for cross-builds.
+FROM --platform=$BUILDPLATFORM eclipse-temurin:25-jdk AS compiler
 WORKDIR /build
 COPY --from=base /app/edc-runtime.jar .
 COPY apps/edc-dataplane/src/ ./src/

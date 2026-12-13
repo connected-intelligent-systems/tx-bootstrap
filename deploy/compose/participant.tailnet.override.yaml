@@ -9,8 +9,9 @@
 # participants share one public dataspace.
 #
 # Usage (see docs/participant-tunnel.md):
-#   docker compose -f oci://ghcr.io/<owner>/tx-bootstrap-participant:<version> \
-#     -f participant.tailnet.override.yaml up -d --wait
+#   docker compose --env-file participant.env --env-file .generated/images.env \
+#     -f deploy/compose/participant.compose.yaml \
+#     -f deploy/compose/participant.tailnet.override.yaml up -d --wait
 #
 # The operator's enrollment response provides HEADSCALE_URL, TAILNET_HOSTNAME,
 # PARTICIPANT_PUBLIC_HOST and PARTICIPANT_DID_HOST, plus a single-use key to

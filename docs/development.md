@@ -3,7 +3,7 @@
 ## Set up
 
 Use Node.js 26, npm 12, Python 3.12, and uv. The complete verification command
-also needs Docker Compose v2 and Helm 4.2.1, matching CI.
+also needs Docker Compose v2, jq and Helm 4.2.1, matching CI.
 
 Run from the repository root:
 

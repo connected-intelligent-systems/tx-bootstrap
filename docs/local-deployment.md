@@ -49,7 +49,8 @@ export TX_BOOTSTRAP_ENV_FILE=/absolute/path/to/local.env
 
 Keep files containing your own credentials outside version control. The
 example selects in-repository Compose manifests and locally built application
-images. Change its image references to test published builds.
+images. If you previously used prebuilt images, restore the local image names
+and Compose paths from the example before running `up.sh`.
 
 `PROVIDER_DEMO_ASSET_URL` defaults to the bundled
 `http://demo-data-api:8080/data` service. Set it to another reachable endpoint
@@ -67,10 +68,10 @@ htpasswd value so its dollar signs remain literal.
 
 ## Replace an older installation
 
-For a 0.6.0 to 0.6.1 update, keep your project name, configuration and volumes.
+For a 0.6.0 to 0.7.0 update, keep your project name, configuration and volumes.
 The replacement procedure below applies to releases through 0.5.4.
 
-The 0.6 series uses the project prefix `tx-bootstrap-v06` and shared network
+Both 0.6.0 and 0.7.0 use the project prefix `tx-bootstrap-v06` and shared network
 `tx-bootstrap-v06-public`. The ports are unchanged. Keep old volumes
 offline.
 

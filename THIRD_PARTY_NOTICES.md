@@ -4,6 +4,50 @@ This list covers the tx-bootstrap distribution. Individual images and
 deployment packages use different subsets. An image reference in a deployment
 file identifies a separate distribution with its own terms.
 
+## Container sources and copyright notices
+
+Copyright in third-party material stays with the respective authors. The
+MIT license in this directory covers DFKI's original work. Keep the upstream
+copyright notices, license terms and warranty disclaimers with redistributed
+copies. The programs covered by the GNU licenses below come without warranty.
+
+Starting with 0.7.0, tx-bootstrap provides Dockerfiles for local builds.
+If you redistribute a build, check the exact components in its layers,
+retain their notices and provide corresponding sources where required.
+The following notes describe the supplied build definitions. Base image
+updates can change the set of installed packages.
+
+### Alpine Linux
+
+All images include packages from [Alpine Linux](https://alpinelinux.org/).
+The installed package database at `/lib/apk/db/installed` records package
+versions, licenses and revisions of the [Alpine build recipes](https://gitlab.alpinelinux.org/alpine/aports).
+
+- BusyBox and its contributors, the Alpine baselayout and apk-tools projects
+  and the pax-utils project supply tools including `sh`, `apk` and `scanelf`
+  under [GPL v2](licenses/GPL-2.0.txt). The BusyBox build configuration and
+  patches are in the Alpine busybox port.
+- Some images include GNU Coreutils, GNU Wget, GNU Readline or GNU dbm
+  under [GPL v3](licenses/GPL-3.0.txt) or later. See the Wget sources for
+  the OpenSSL linking exception.
+- Libraries include components under the [GNU Library GPL v2](licenses/LGPL-2.0.txt),
+  [LGPL v2.1](licenses/LGPL-2.1.txt) and [LGPL v3](licenses/LGPL-3.0.txt).
+  Retain the applicable version options and exceptions, including the
+  [GCC Runtime Library Exception](licenses/GCC-exception-3.1.txt) where granted.
+  Users may replace the LGPL libraries with compatible modified versions
+  and reverse engineer the application to debug those modifications.
+
+### Language runtimes
+
+- Node.js images retain the Node.js contributors' license and bundled
+  component notices at `/usr/local/LICENSE`.
+- The Python image retains the Python Software Foundation license and
+  upstream notices at `/usr/local/lib/python3.12/LICENSE.txt`.
+- EDC images include Eclipse Temurin. See `/opt/java/openjdk/NOTICE` and
+  `/opt/java/openjdk/legal/` for the copyright notices, licenses and exceptions
+  applicable to each module. The [Classpath exception](licenses/Classpath-exception-2.0.txt)
+  applies only where specified.
+
 ## Eclipse Tractus-X
 
 - [Tractus-X EDC 0.12.3](https://github.com/eclipse-tractusx/tractusx-edc/tree/0.12.3)
@@ -74,7 +118,7 @@ and [James Sumners' license](https://jsumners.mit-license.org/).
 
 ## Python dependencies
 
-The federated catalog includes [frozendict 2.4.7](https://pypi.org/project/frozendict/2.4.7/)
+The federated catalog includes Marco Sulla's [frozendict 2.4.7](https://pypi.org/project/frozendict/2.4.7/)
 under the [GNU LGPL v3](licenses/LGPL-3.0.txt) with the accompanying
 [GNU GPL v3](licenses/GPL-3.0.txt). It loads the library as a separate
 Python package. Its source is in the image under

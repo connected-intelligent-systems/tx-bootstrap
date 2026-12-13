@@ -4,6 +4,9 @@ Deploy the operator console, public onboarding API, issuer services, BDRS,
 and issuer DID gateway. PostgreSQL and Vault must be provisioned separately.
 See the [shared Helm prerequisites](../README.md#before-installation) for storage requirements.
 
+[Build the images](../README.md#build-the-images) from the matching source
+checkout. Use the resulting `.generated/images.yaml` in the commands below.
+
 ## Configure
 
 Use [values.yaml](values.yaml) as the settings reference. Prepare your own
@@ -58,9 +61,9 @@ required roles.
 From the repository root, validate your settings:
 
 ```sh
-helm lint --strict deploy/helm/operator --values /path/to/operator-values.yaml
+helm lint --strict deploy/helm/operator --values /path/to/operator-values.yaml --values .generated/images.yaml
 helm template operator deploy/helm/operator \
-  --namespace tx-operator --values /path/to/operator-values.yaml
+  --namespace tx-operator --values /path/to/operator-values.yaml --values .generated/images.yaml
 ```
 
 Once databases, Vault, namespace, Secret, and ingress are ready:
@@ -68,7 +71,7 @@ Once databases, Vault, namespace, Secret, and ingress are ready:
 ```sh
 helm upgrade --install operator deploy/helm/operator \
   --namespace tx-operator \
-  --values /path/to/operator-values.yaml \
+  --values /path/to/operator-values.yaml --values .generated/images.yaml \
   --rollback-on-failure --wait=legacy --wait-for-jobs --timeout 15m
 ```
 

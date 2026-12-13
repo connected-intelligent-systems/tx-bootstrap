@@ -61,8 +61,16 @@ export function browserLicenses(font: string): Plugin {
       const packages: Record<string, number[]> = {};
       const texts = new Map<string, number>();
       for (const dir of [...dirs].sort()) {
-        const { name, version } = JSON.parse(read(join(dir, "package.json")));
+        const { name, version, license } = JSON.parse(
+          read(join(dir, "package.json")),
+        );
         const key = name + "@" + version;
+        // A bundled JS dependency can disappear from a runtime SBOM.
+        if (/GPL/i.test(license ?? "")) {
+          this.error(
+            "Review source distribution for browser dependency " + key,
+          );
+        }
         const files = licenseFiles(dir);
         if (supplements[key])
           files.push(join(root, "licenses", supplements[key]));

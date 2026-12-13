@@ -24,6 +24,10 @@ function checkServerPackages() {
     if (pkg.dev || pkg.link || !dir.includes("node_modules/")) continue;
     if (pkg.optional && !existsSync(dir)) continue;
     assert(pkg.license, "Missing license identifier for " + dir);
+    assert(
+      !/GPL/i.test(pkg.license),
+      "Review server source distribution for " + dir,
+    );
     if (dir.endsWith("/abstract-logging") && pkg.version === "2.0.1") {
       assert(read("licenses/abstract-logging.txt").includes("James Sumners"));
       continue;
@@ -106,6 +110,14 @@ function checkImage(name, ref) {
         read(join(temp, "LICENSE")),
         read("licenses/Apache-2.0.txt"),
       );
+      copy("/app/DEPENDENCIES");
+      copy("/opt/java/openjdk/NOTICE");
+      copy("/opt/java/openjdk/legal/java.base/LICENSE");
+    } else if (name === "federated-catalog") {
+      copy("/usr/local/lib/python3.12/LICENSE.txt");
+      copy("/app/.venv/lib/python3.12/site-packages/frozendict/__init__.py");
+    } else if (name !== "participant-init") {
+      copy("/usr/local/LICENSE");
     }
     const app =
       name === "participant-portal-backend" ? "participant-portal" : name;
@@ -128,6 +140,18 @@ function checkSource() {
     assert.equal(read("deploy/helm/" + chart + "/LICENSE"), license);
   }
   const notices = read("THIRD_PARTY_NOTICES.md");
+  for (const [file, text] of [
+    ["GPL-2.0", "Version 2, June 1991"],
+    ["GPL-3.0", "Version 3, 29 June 2007"],
+    ["LGPL-2.0", "Version 2, June 1991"],
+    ["LGPL-2.1", "Version 2.1, February 1999"],
+    ["LGPL-3.0", "Version 3, 29 June 2007"],
+    ["GCC-exception-3.1", "GCC RUNTIME LIBRARY EXCEPTION"],
+    ["Classpath-exception-2.0", "independent modules"],
+  ]) {
+    const path = "licenses/" + file + ".txt";
+    assert(notices.includes(path) && read(path).includes(text), path);
+  }
   for (const [, path] of notices.matchAll(/\]\((licenses\/[^)]+)\)/g)) {
     if (!path.endsWith("/")) assert(read(path).length > 0, path);
   }

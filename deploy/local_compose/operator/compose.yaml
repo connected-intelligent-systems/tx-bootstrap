@@ -2,7 +2,7 @@ name: ${COMPOSE_PROJECT_PREFIX:-tx-bootstrap-v06}-operator
 
 include:
   - path:
-      - ${OPERATOR_COMPOSE_REF:-oci://ghcr.io/connected-intelligent-systems/tx-bootstrap-operator:latest}
+      - ${OPERATOR_COMPOSE_REF:-../../compose/operator.compose.yaml}
       - ../vault-bootstrap.compose.yml
       - database.override.yml
       - compose.override.yml

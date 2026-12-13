@@ -1,30 +1,32 @@
 # Versioning and releases
 
-All repository-owned packages, container images, Compose artifacts, and Helm
-charts share the semantic version in [`VERSION`](../VERSION). External
-components keep their upstream versions.
+Source packages, Compose manifests and Helm charts share the version in
+[`VERSION`](../VERSION). External components keep their upstream versions.
 
 ## Choose a build
 
-Use a release tag, a commit-specific development build or a digest to
-reproduce a deployment. The following examples show the naming convention.
+Starting with 0.7.0, [build the application images](../deploy/README.md#build-application-images)
+from the source revision matching your deployment. For a release, check out
+the tag (for example `v0.7.0`) and use version `0.7.0` for the chart or
+Compose package. For a development package named `0.7.0-dev.sha.<commit>`,
+check out that exact commit.
 
-| Build       | Version format           | Use                             |
-| ----------- | ------------------------ | ------------------------------- |
-| Release     | `0.6.1`                  | Versioned release artifacts     |
-| Development | `0.6.1-dev.sha.<commit>` | A specific build from `main`    |
-| Local       | `local`                  | Images built from your checkout |
+The build script tags images with `VERSION`. Multiple builds of the same
+version can produce different images as base images and system packages
+change. Registry builds record the exact digests in the generated files.
+Keep those files and the corresponding images for upgrades and rollbacks.
+The local demos use the separate tag `local`.
 
 Releases through 0.5.4 are [deprecated](security.md#connector-versions).
 [Replace those deployments](security.md#replace-an-affected-deployment) using
-empty storage. Existing 0.6.0 deployments can retain their storage for 0.6.1.
+empty storage. Existing 0.6.0 deployments can retain their storage for 0.7.0.
 
 ## Prepare a release
 
-To prepare a patch after `0.6.1`, run these commands from the repository root.
+To prepare a patch after `0.7.0`, run these commands from the repository root.
 
 ```sh
-npm run version:set -- 0.6.2
+npm run version:set -- 0.7.1
 npm run version:check
 ```
 
@@ -42,14 +44,14 @@ git tag "v$(cat VERSION)"
 git push origin "v$(cat VERSION)"
 ```
 
-CI checks that the tag and metadata agree, publishes application images and
-Compose artifacts, then publishes the matching Helm charts. Pushes to `main`
-also publish immutable development builds. See the
-[release workflow](../.github/workflows/release.yml) for the publication steps.
+CI checks the version, builds the application images on the runner, scans
+them and checks their notices. The [release workflow](../.github/workflows/release.yml)
+publishes only the Compose manifests and Helm charts to GHCR. Pushes to
+`main` publish development versions of those deployment files.
 
 ## Release notes
 
-- [0.6.1](releases/0.6.1.md) — Distribution licenses and third-party notices
+- [0.7.0](releases/0.7.0.md) — Build your own application images, updated license notices
 - [0.6.0](releases/0.6.0.md) — Fresh installation required, connector security fix and updated services
 
 ### Deprecated releases
