@@ -33,10 +33,12 @@ already enrolled node.
 For Compose, add the settings to your participant environment file. Store the
 key in `secrets/tailnet-authkey` with file mode 600, or set
 `TAILNET_AUTHKEY_FILE` to its path. Use the tunnel-enabled participant package,
-replacing `VERSION` with a published version:
+replacing `VERSION` with the version of the checkout used to
+[build your participant images](../deploy/README.md#build-application-images).
+Run from the checkout or adjust the path to the generated file.
 
 ```sh
-docker compose --env-file /path/to/participant.env \
+docker compose --env-file /path/to/participant.env --env-file .generated/images.env \
   -f oci://ghcr.io/connected-intelligent-systems/tx-bootstrap-participant-tunnel:VERSION \
   up -d --wait
 ```

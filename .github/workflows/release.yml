@@ -15,6 +15,7 @@ concurrency:
 jobs:
   preflight:
     name: Validate release version
+    if: github.event.deleted == false
     runs-on: ubuntu-latest
 
     steps:
@@ -24,17 +25,25 @@ jobs:
       - name: Match tag to stack version
         run: npm run version:check -- --tag "$GITHUB_REF_NAME"
 
+      - name: Validate distribution notices
+        run: node scripts/check-licenses.mjs source
+
   images:
-    name: Publish images and Compose artifacts
+    name: Verify self-built images
     needs: preflight
+    uses: ./.github/workflows/docker-images.yml
+
+  compose:
+    name: Publish Compose manifests
+    needs: images
     permissions:
       contents: read
       packages: write
-    uses: ./.github/workflows/docker-images.yml
+    uses: ./.github/workflows/compose-artifacts.yml
 
   charts:
     name: Publish Helm charts
-    needs: images
+    needs: compose
     permissions:
       contents: read
       packages: write

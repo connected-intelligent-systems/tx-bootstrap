@@ -16,13 +16,14 @@ A migration job prepares the portal's PostgreSQL schema before startup.
 ## Connector security update
 
 Use a [fresh installation](security.md#replace-an-affected-deployment)
-for 0.6.0. **Do not attach an EDC 0.13.0 database to 0.12.3.**
+when replacing a release through 0.5.4. **Do not attach an EDC 0.13.0 database to 0.12.3.**
 
 ### Connector images
 
 Use matching tx-bootstrap images. Local scripts build them automatically.
-For source Compose, set both variables below. Helm uses the chart version
-by default.
+For other deployments, [build your images](../deploy/README.md#build-application-images)
+and use the generated Compose environment file or Helm values. These settings
+select the connector images.
 
 | Compose variable         | Helm setting         | Image                                                                                       |
 | ------------------------ | -------------------- | ------------------------------------------------------------------------------------------- |

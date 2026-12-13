@@ -44,6 +44,8 @@ RUN --mount=type=cache,target=/root/.npm,sharing=locked \
 COPY --from=build --chown=node:node /app/packages/core/dist ./packages/core/dist
 COPY --from=build --chown=node:node /app/apps/operator-onboarding-service/dist-server ./apps/operator-onboarding-service/dist-server
 WORKDIR /app/apps/operator-onboarding-service
+COPY LICENSE NOTICE.md THIRD_PARTY_NOTICES.md /usr/share/doc/tx-bootstrap/
+COPY licenses/ /usr/share/doc/tx-bootstrap/licenses/
 USER node
 EXPOSE 3000
 ENTRYPOINT ["dumb-init", "--"]

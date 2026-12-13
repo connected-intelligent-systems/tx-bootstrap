@@ -20,6 +20,9 @@ FROM deps AS build
 COPY packages/core ./packages/core
 COPY packages/ui-runtime ./packages/ui-runtime
 COPY apps/operator-console ./apps/operator-console
+COPY scripts/browser-licenses.ts ./scripts/
+COPY LICENSE NOTICE.md THIRD_PARTY_NOTICES.md ./
+COPY licenses/ ./licenses/
 RUN npm run build --workspace @tx-bootstrap/operator-console
 
 FROM node-base AS runtime
@@ -48,6 +51,8 @@ COPY --from=build --chown=node:node /app/apps/operator-console/dist ./apps/opera
 COPY --from=build --chown=node:node /app/apps/operator-console/dist-server ./apps/operator-console/dist-server
 COPY --chown=node:node packages/core/db/migrations /app/db/migrations
 WORKDIR /app/apps/operator-console
+COPY LICENSE NOTICE.md THIRD_PARTY_NOTICES.md /usr/share/doc/tx-bootstrap/
+COPY licenses/ /usr/share/doc/tx-bootstrap/licenses/
 USER node
 EXPOSE 3000
 ENTRYPOINT ["dumb-init", "--"]

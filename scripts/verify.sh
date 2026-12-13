@@ -4,7 +4,7 @@ set -euo pipefail
 repo_root="$(cd -- "$(dirname -- "${BASH_SOURCE[0]}")/.." && pwd)"
 cd "$repo_root"
 
-for command in npm uv docker helm git; do
+for command in npm uv docker helm git jq; do
   if ! command -v "$command" >/dev/null 2>&1; then
     echo "Required verification command is unavailable: $command" >&2
     exit 1
@@ -12,6 +12,9 @@ for command in npm uv docker helm git; do
 done
 
 npm run version:check
+node scripts/check-licenses.mjs source
+node scripts/check-licenses.mjs server
+bash scripts/test-build-images.sh
 
 # The 0.13.0 line is unpatched for CVE-2026-126086. Both runtime pins must
 # match the distribution version covered by the participant API tests.
@@ -26,6 +29,7 @@ done
 
 npm run lint
 npm run build
+node scripts/check-licenses.mjs web
 npm test
 
 uv run --locked --project apps/federated-catalog \
@@ -35,6 +39,7 @@ uv run --locked --project apps/federated-catalog \
 uv run --locked --project apps/federated-catalog \
   pytest -q apps/federated-catalog/tests
 
+bash -n build-images.sh
 find apps deploy scripts -type f -name '*.sh' -print0 | while IFS= read -r -d '' script; do
   bash -n "$script"
 done

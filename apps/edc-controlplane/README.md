@@ -15,7 +15,7 @@ start and in the policy monitor. The runtime JAR and credential verification
 code stay unchanged.
 
 Build from the repository root with
-`docker build -t tx-bootstrap-edc-controlplane:local apps/edc-controlplane`.
+`docker build -t tx-bootstrap-edc-controlplane:local -f apps/edc-controlplane/Dockerfile .`.
 The local Compose and Kubernetes scripts already build this image.
 Use `EDC_CONTROLPLANE_IMAGE` in source Compose deployments.
 

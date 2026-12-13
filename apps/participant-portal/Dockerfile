@@ -24,6 +24,9 @@ COPY apps/participant-portal/public ./apps/participant-portal/public
 COPY apps/participant-portal/shared ./apps/participant-portal/shared
 COPY apps/participant-portal/src ./apps/participant-portal/src
 COPY apps/participant-portal/server ./apps/participant-portal/server
+COPY scripts/browser-licenses.ts ./scripts/
+COPY LICENSE NOTICE.md THIRD_PARTY_NOTICES.md ./
+COPY licenses/ ./licenses/
 RUN npm run build --workspace @tx-bootstrap/participant-portal
 
 FROM node-base AS runtime
@@ -53,6 +56,8 @@ COPY --from=builder --chown=node:node /app/apps/participant-portal/dist ./apps/p
 COPY --from=builder --chown=node:node /app/apps/participant-portal/dist-server ./apps/participant-portal/dist-server
 COPY --chown=node:node apps/participant-portal/db/migrations /app/db/migrations
 WORKDIR /app/apps/participant-portal
+COPY LICENSE NOTICE.md THIRD_PARTY_NOTICES.md /usr/share/doc/tx-bootstrap/
+COPY licenses/ /usr/share/doc/tx-bootstrap/licenses/
 USER node
 EXPOSE 3000
 ENTRYPOINT ["dumb-init", "--"]

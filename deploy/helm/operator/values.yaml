@@ -1,6 +1,8 @@
 nameOverride: ""
 fullnameOverride: ""
 
+# The default tx-bootstrap images must already be on each node. For a registry,
+# apply images.yaml from build-images.sh and supply any required pull secret.
 imagePullSecrets: []
 
 serviceAccount:
@@ -187,10 +189,10 @@ operatorConsole:
     runAsUser: 1000
     runAsGroup: 1000
   image:
-    repository: ghcr.io/connected-intelligent-systems/tx-bootstrap-operator-console
+    repository: localhost/tx-bootstrap-operator-console
     tag: ""
     digest: ""
-    pullPolicy: IfNotPresent
+    pullPolicy: Never
   auth:
     mode: api-key
     header: x-forwarded-user
@@ -229,10 +231,10 @@ operatorOnboarding:
     runAsUser: 1000
     runAsGroup: 1000
   image:
-    repository: ghcr.io/connected-intelligent-systems/tx-bootstrap-operator-onboarding-service
+    repository: localhost/tx-bootstrap-operator-onboarding-service
     tag: ""
     digest: ""
-    pullPolicy: IfNotPresent
+    pullPolicy: Never
   allowedOrigins: https://participant.example.invalid
   enableRateLimit: true
   rateLimitMax: 60

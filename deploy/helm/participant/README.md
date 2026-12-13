@@ -3,7 +3,10 @@
 Deploy one participant's wallet, EDC control and data planes, portal,
 federated catalog, gateways, and initialization jobs. PostgreSQL and Vault
 must be provisioned separately. See the
-[shared Helm prerequisites](../README.md#before-installation) for the 0.6.0 fresh install.
+[shared Helm prerequisites](../README.md#before-installation) for storage requirements.
+
+[Build the images](../README.md#build-the-images) from the matching source
+checkout. Use the resulting `.generated/images.yaml` in the commands below.
 
 ## Configure
 
@@ -79,9 +82,9 @@ hostnames in `portal.preview.allowedPrivateHosts` (preview and download) and
 From the repository root, validate your settings:
 
 ```sh
-helm lint --strict deploy/helm/participant --values /path/to/participant-values.yaml
+helm lint --strict deploy/helm/participant --values /path/to/participant-values.yaml --values .generated/images.yaml
 helm template participant deploy/helm/participant \
-  --namespace tx-participant --values /path/to/participant-values.yaml
+  --namespace tx-participant --values /path/to/participant-values.yaml --values .generated/images.yaml
 ```
 
 Once databases, Vault, namespace, Secret, and ingress are ready:
@@ -89,7 +92,7 @@ Once databases, Vault, namespace, Secret, and ingress are ready:
 ```sh
 helm upgrade --install participant deploy/helm/participant \
   --namespace tx-participant \
-  --values /path/to/participant-values.yaml \
+  --values /path/to/participant-values.yaml --values .generated/images.yaml \
   --rollback-on-failure --wait=legacy --wait-for-jobs --timeout 15m
 ```
 

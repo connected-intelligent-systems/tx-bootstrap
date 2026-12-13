@@ -11,7 +11,35 @@ The local environments supply PostgreSQL and Vault. Reusable Compose
 applications and Helm charts require those services from your platform,
 including their credentials, storage, and backups.
 
-For 0.6.0, [start with empty storage](../docs/security.md#replace-an-affected-deployment).
+Keep existing 0.6.0 storage when updating to 0.7.0. For releases through
+0.5.4, [start with empty storage](../docs/security.md#replace-an-affected-deployment).
+
+## Build application images
+
+The local demos build automatically. For a separate deployment, check out
+the matching release and use Docker with Buildx from the repository root.
+The [build script](../build-images.sh) targets Linux amd64. Other services
+such as IdentityHub still use upstream images.
+
+```sh
+# On the Docker host, load seven application images locally
+./build-images.sh
+
+# Or push to a registry you control after signing in with docker login
+./build-images.sh --registry registry.example.org/myteam
+```
+
+Only `--registry` pushes images. It requires jq and writes immutable digest
+references for both deployment methods. The local build writes versioned tags
+under `localhost/`. Use the same Docker engine to deploy them.
+
+- `.generated/images.env` supplies the Compose image variables.
+- `.generated/images.yaml` supplies [Helm image settings](helm/README.md#build-the-images).
+- Use `--role operator` or `--role participant` to build only that role.
+  Add `--s3` for the optional [S3 data plane](../docs/s3-http-pull.md).
+- Each run replaces both files. Use `--output DIR` to keep separate sets.
+  Keep a copy with your deployment configuration. These files contain no
+  registry credentials.
 
 ## Reusable Compose applications
 
@@ -24,14 +52,14 @@ Use Docker Compose 2.34.0 or newer for OCI packages.
 | `tx-bootstrap-participant-tunnel`                       | Participant with the tunnel override |
 | `tx-bootstrap-tunnel`                                   | Operator's shared tunnel ingress     |
 
-Choose a [published version](../docs/versioning.md). Published packages
-pin images by digest. When deploying from source, supply the application
-images in your environment file, including the
-[participant connector images](../docs/participant.md#connector-images).
+Use the same [version](../docs/versioning.md) for builds and manifests.
+Published Compose packages retain the required image variables. Remove
+old image overrides from your shell and deployment files. Shell variables
+take precedence over the generated environment file.
 
 1. [Provision databases and restricted roles](database/README.md).
 2. Configure Vault and the secrets described below.
-3. Set identity, public endpoint, authentication, database, and image settings
+3. Set identity, public endpoint, authentication and database settings
    in a deployment-owned environment file.
 4. Configure HTTPS ingress and private administrative access.
 
@@ -44,16 +72,16 @@ The source manifests list the configuration settings.
 To validate and start an operator from source, run these commands from the repository root.
 
 ```sh
-docker compose --env-file /path/to/operator.env \
+docker compose --env-file /path/to/operator.env --env-file .generated/images.env \
   -f deploy/compose/operator.compose.yaml config --quiet
-docker compose --env-file /path/to/operator.env \
+docker compose --env-file /path/to/operator.env --env-file .generated/images.env \
   -f deploy/compose/operator.compose.yaml up -d --wait
 ```
 
 To use a published package, replace the manifest path with
 `oci://ghcr.io/connected-intelligent-systems/tx-bootstrap-operator:VERSION`,
 using an actual published version in place of `VERSION`. Participant packages
-work the same way.
+work the same way. The standalone operator tunnel ingress uses only upstream images.
 
 ## Vault setup
 

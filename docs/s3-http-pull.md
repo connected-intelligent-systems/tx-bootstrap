@@ -14,21 +14,12 @@ EDC_DATAPLANE_IMAGE=tx-bootstrap-edc-dataplane:local \
   deploy/local_compose/scripts/up.sh
 ```
 
-For another deployment, use a published
-`ghcr.io/connected-intelligent-systems/tx-bootstrap-edc-dataplane` image with
-a stack version tag or digest. Set `EDC_DATAPLANE_IMAGE` in Compose or
-`dataPlane.image` in the participant chart.
-
-For a locally built image available to a Kubernetes cluster:
-
-```yaml
-dataPlane:
-  image:
-    repository: tx-bootstrap-edc-dataplane
-    tag: local
-    digest: ""
-    pullPolicy: IfNotPresent
-```
+For a standalone participant, run `./build-images.sh --role participant --s3`
+on the Docker host. For Kubernetes, add `--registry registry.example.org/myteam`.
+Use the resulting [Compose environment file](../deploy/README.md#build-application-images)
+or [Helm values](../deploy/helm/README.md#build-the-images). These select
+`tx-bootstrap-edc-dataplane` in place of the standard data plane.
+Use a separate `--output` directory if keeping both variants.
 
 Both images pin Tractus-X EDC `0.12.3`. See the
 [image README](../apps/edc-dataplane/README.md) for manual builds.

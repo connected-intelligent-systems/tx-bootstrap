@@ -61,7 +61,7 @@ to generate new identities.
 
 ## Replace an older installation
 
-0.6.0 requires empty storage. `up.sh` checks the four `tx-*` namespaces
+Keep 0.6.0 storage when updating to 0.7.0. Releases through 0.5.4 require empty storage. `up.sh` checks the four `tx-*` namespaces
 listed below before changing infrastructure. It refuses to reuse any of
 them without the 0.6 storage label.
 
