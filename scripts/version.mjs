@@ -231,17 +231,11 @@ try {
   } else if (command === "check") {
     const version = parseStableVersion(read("VERSION"), "VERSION");
     check(version, argumentValue(args, "--tag"));
-  } else if (command === "print") {
-    const version = parseStableVersion(read("VERSION"), "VERSION");
-    const developmentSha = argumentValue(args, "--dev-sha");
-    process.stdout.write(
-      developmentSha
-        ? `${version}-dev.sha.${developmentSha}\n`
-        : `${version}\n`,
-    );
+  } else if (command === "print" && args.length === 0) {
+    process.stdout.write(parseStableVersion(read("VERSION"), "VERSION") + "\n");
   } else {
     throw new Error(
-      "Usage: version.mjs <set x.y.z | check [--tag vX.Y.Z] | print [--dev-sha SHA]>",
+      "Usage: version.mjs <set x.y.z | check [--tag vX.Y.Z] | print>",
     );
   }
 } catch (error) {

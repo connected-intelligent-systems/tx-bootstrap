@@ -71,8 +71,8 @@ builds and the optional S3 data plane.
 ## Versions
 
 Charts and repository-owned images share the stack version in
-[`VERSION`](../../VERSION). Use an explicitly published release or immutable
-development version; see [Versioning](../../docs/versioning.md).
+[`VERSION`](../../VERSION). Use an exact [release version](../../docs/versioning.md)
+for OCI charts. For unreleased commits, install the chart from the checkout.
 
 For example, inspect a published chart matching your checkout:
 

@@ -8,8 +8,8 @@ Source packages, Compose manifests and Helm charts share the version in
 Starting with 0.7.0, [build the application images](../deploy/README.md#build-application-images)
 from the source revision matching your deployment. For a release, check out
 the tag (for example `v0.7.0`) and use version `0.7.0` for the chart or
-Compose package. For a development package named `0.7.0-dev.sha.<commit>`,
-check out that exact commit.
+Compose package. For an unreleased commit, use the charts and manifests
+under `deploy/` from the same checkout as the images.
 
 The build script tags images with `VERSION`. Multiple builds of the same
 version can produce different images as base images and system packages
@@ -46,8 +46,13 @@ git push origin "v$(cat VERSION)"
 
 CI checks the version, builds the application images on the runner, scans
 them and checks their notices. The [release workflow](../.github/workflows/release.yml)
-publishes only the Compose manifests and Helm charts to GHCR. Pushes to
-`main` publish development versions of those deployment files.
+publishes the four Compose manifests and two Helm charts to GHCR only
+when a pushed `vX.Y.Z` tag matches `VERSION`. Use the full version without
+the `v` prefix. Branch names, commit hashes, minor versions and `latest`
+are no longer published as aliases.
+
+Pull requests, pushes to `main` and manual runs of the deployment workflows
+only validate builds and packages. Application images stay on the CI runner.
 
 ## Release notes
 

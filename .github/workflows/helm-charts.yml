@@ -2,6 +2,8 @@ name: Helm charts
 
 on:
   workflow_call:
+  push:
+    branches: [main]
   pull_request:
     paths:
       - "deploy/helm/**"
@@ -215,16 +217,9 @@ jobs:
             --destination "/tmp/charts/${{ matrix.chart }}"
           tar -xOf /tmp/charts/${{ matrix.chart }}/*.tgz "tx-bootstrap-${{ matrix.chart }}/LICENSE" | cmp LICENSE -
 
-      - name: Upload packaged chart
-        uses: actions/upload-artifact@v4
-        with:
-          name: tx-bootstrap-${{ matrix.chart }}-chart
-          path: /tmp/charts/${{ matrix.chart }}/*.tgz
-          if-no-files-found: error
-
   publish:
     name: Publish ${{ matrix.chart }} chart
-    if: github.event_name == 'push' || github.event_name == 'workflow_dispatch'
+    if: github.event_name == 'push' && startsWith(github.ref, 'refs/tags/v') && github.event.deleted == false
     needs: validate
     runs-on: ubuntu-latest
     permissions:
@@ -248,6 +243,9 @@ jobs:
         with:
           version: v4.2.1
 
+      - name: Match release tag to stack version
+        run: npm run version:check -- --tag "$GITHUB_REF_NAME"
+
       - name: Log in to GitHub Container Registry
         env:
           GHCR_TOKEN: ${{ secrets.GITHUB_TOKEN }}
@@ -262,37 +260,16 @@ jobs:
         run: |
           set -euo pipefail
           chart_dir="deploy/helm/${{ matrix.chart }}"
-          chart_name="$(helm show chart "$chart_dir" | awk '$1 == "name:" { print $2; exit }')"
-          source_version="$(helm show chart "$chart_dir" | awk '$1 == "version:" { print $2; exit }')"
-          if [ -z "$chart_name" ] || [ -z "$source_version" ]; then
-            echo "Could not read the chart name or version." >&2
-            exit 1
-          fi
-
-          if [[ "$GITHUB_REF" == refs/tags/v* ]]; then
-            release_version="${GITHUB_REF_NAME#v}"
-            if [ "$source_version" != "$release_version" ]; then
-              echo "Chart version $source_version does not match release tag $GITHUB_REF_NAME." >&2
-              exit 1
-            fi
-            publish_version="$release_version"
-            app_version="$release_version"
-          else
-            publish_version="${source_version}-dev.sha.${GITHUB_SHA}"
-            app_version="$publish_version"
-          fi
-
+          chart_name="tx-bootstrap-${{ matrix.chart }}"
+          version="${GITHUB_REF_NAME#v}"
           mkdir -p /tmp/charts
-          helm package "$chart_dir" \
-            --version "$publish_version" \
-            --app-version "$app_version" \
-            --destination /tmp/charts
-          chart_package="/tmp/charts/${chart_name}-${publish_version}.tgz"
+          helm package "$chart_dir" --destination /tmp/charts
+          chart_package="/tmp/charts/${chart_name}-${version}.tgz"
           test -f "$chart_package"
 
           printf 'package=%s\n' "$chart_package" >> "$GITHUB_OUTPUT"
           printf 'name=%s\n' "$chart_name" >> "$GITHUB_OUTPUT"
-          printf 'version=%s\n' "$publish_version" >> "$GITHUB_OUTPUT"
+          printf 'version=%s\n' "$version" >> "$GITHUB_OUTPUT"
           printf 'reference=oci://%s/%s\n' "$OCI_REPOSITORY" "$chart_name" >> "$GITHUB_OUTPUT"
 
       - name: Check immutable chart version

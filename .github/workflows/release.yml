@@ -15,6 +15,7 @@ concurrency:
 jobs:
   preflight:
     name: Validate release version
+    if: github.event.deleted == false
     runs-on: ubuntu-latest
 
     steps:

@@ -2,6 +2,8 @@ name: Compose artifacts
 
 on:
   workflow_call:
+  push:
+    branches: [main]
   pull_request:
     paths:
       - "deploy/compose/**"
@@ -16,11 +18,10 @@ on:
 
 permissions:
   contents: read
-  packages: write
 
 concurrency:
   group: compose-artifacts-${{ github.workflow }}-${{ github.ref }}
-  cancel-in-progress: true
+  cancel-in-progress: ${{ github.ref_type != 'tag' }}
 
 jobs:
   validate-local:
@@ -44,10 +45,10 @@ jobs:
               config --quiet
           done
 
-  publish:
-    name: Publish ${{ matrix.artifact }}
+  validate:
+    name: Validate ${{ matrix.artifact }}
     runs-on: ubuntu-latest
-    env:
+    env: &compose-env
       VAULT_URL: https://vault.example.invalid
       VAULT_TOKEN: compose-validation-token
       IDENTITYHUB_SUPERUSER_API_KEY: compose-validation-superuser-key
@@ -112,7 +113,7 @@ jobs:
       # contents and these paths are not part of the artifact.
       TUNNEL_INGRESS_AUTHKEY_FILE: /tmp/compose-validation/ingress-authkey
       TAILNET_AUTHKEY_FILE: /tmp/compose-validation/tailnet-authkey
-    strategy:
+    strategy: &compose-strategy
       fail-fast: false
       matrix:
         artifact:
@@ -130,7 +131,7 @@ jobs:
       - name: Select Compose files
         id: files
         shell: bash
-        run: |
+        run: &prepare-compose |
           case "${{ matrix.artifact }}" in
             operator) files="deploy/compose/operator.compose.yaml" ;;
             participant) files="deploy/compose/participant.compose.yaml" ;;
@@ -149,14 +150,6 @@ jobs:
           install -d /tmp/compose-validation
           printf '# placeholder\n' > "$TUNNEL_INGRESS_AUTHKEY_FILE"
           printf '# placeholder\n' > "$TAILNET_AUTHKEY_FILE"
-
-      - name: Determine stack version
-        id: stack-version
-        shell: bash
-        run: |
-          npm run version:check
-          development_version="$(node scripts/version.mjs print --dev-sha "$GITHUB_SHA")"
-          printf 'development=%s\n' "$development_version" >> "$GITHUB_OUTPUT"
 
       - name: Check Docker Compose version
         run: |
@@ -182,37 +175,42 @@ jobs:
             --no-interpolate --no-env-resolution --no-consistency --format json \
             | node scripts/check-licenses.mjs compose
 
+  publish:
+    name: Publish ${{ matrix.artifact }}
+    if: github.event_name == 'push' && startsWith(github.ref, 'refs/tags/v') && github.event.deleted == false
+    needs: [validate-local, validate]
+    runs-on: ubuntu-latest
+    permissions:
+      contents: read
+      packages: write
+    env: *compose-env
+    strategy: *compose-strategy
+    steps:
+      - name: Check out repository
+        uses: actions/checkout@v4
+        with:
+          persist-credentials: false
+
+      - name: Match release tag to stack version
+        run: npm run version:check -- --tag "$GITHUB_REF_NAME"
+
+      - name: Select Compose files
+        id: files
+        shell: bash
+        run: *prepare-compose
+
       - name: Log in to GitHub Container Registry
-        if: github.event_name != 'pull_request'
         uses: docker/login-action@v3
         with:
           registry: ghcr.io
           username: ${{ github.actor }}
           password: ${{ secrets.GITHUB_TOKEN }}
 
-      - name: Generate artifact metadata
-        if: github.event_name != 'pull_request'
-        id: metadata
-        uses: docker/metadata-action@v5
-        with:
-          images: ghcr.io/${{ github.repository_owner }}/tx-bootstrap-${{ matrix.artifact }}
-          tags: |
-            type=ref,event=branch
-            type=sha,format=long
-            type=semver,pattern={{version}}
-            type=semver,pattern={{major}}.{{minor}}
-            type=raw,value=${{ steps.stack-version.outputs.development }},priority=900,enable=${{ github.ref == 'refs/heads/main' }}
-            type=raw,value=latest,enable={{is_default_branch}}
-
-      - name: Publish Compose application
-        if: github.event_name != 'pull_request'
-        env:
-          ARTIFACT_TAGS: ${{ steps.metadata.outputs.tags }}
+      - name: Publish and verify the versioned Compose manifest
+        shell: bash
         run: |
-          while IFS= read -r tag; do
-            [ -n "$tag" ] || continue
-            docker compose ${{ steps.files.outputs.args }} publish "$tag" --yes
-            docker compose -f "oci://$tag" config \
-              --no-interpolate --no-env-resolution --no-consistency --format json \
-              | node scripts/check-licenses.mjs compose
-          done <<< "$ARTIFACT_TAGS"
+          ref="ghcr.io/${GITHUB_REPOSITORY_OWNER,,}/tx-bootstrap-${{ matrix.artifact }}:${GITHUB_REF_NAME#v}"
+          docker compose ${{ steps.files.outputs.args }} publish "$ref" --yes
+          docker compose -f "oci://$ref" config \
+            --no-interpolate --no-env-resolution --no-consistency --format json \
+            | node scripts/check-licenses.mjs compose
